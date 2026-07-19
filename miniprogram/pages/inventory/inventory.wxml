@@ -8,10 +8,42 @@
       </view>
     </view>
     <view class="inv-header-right">
-      <view class="inv-avatar-group">
-        <view class="inv-avatar">
-          <view class="inv-avatar-head"></view>
-          <view class="inv-avatar-body"></view>
+      <view
+        class="inv-team-entry"
+        hover-class="inv-team-entry--pressed"
+        bindtap="openTeamTab"
+        aria-role="button"
+        aria-label="进入团队成员页面"
+      >
+        <view wx:if="{{memberEntryStatus==='loading'}}" class="inv-team-loading">
+          <view class="inv-team-loading-dot"></view>
+          <view class="inv-team-loading-dot"></view>
+          <view class="inv-team-loading-dot"></view>
+        </view>
+        <view wx:elif="{{memberAvatars.length}}" class="inv-avatar-group">
+          <image
+            wx:for="{{memberAvatars}}"
+            wx:key="id"
+            class="inv-avatar {{index ? 'inv-avatar--offset' : ''}}"
+            src="{{item.avatarPath}}"
+            mode="aspectFit"
+            data-member-id="{{item.id}}"
+            binderror="onMemberAvatarError"
+          ></image>
+          <view wx:if="{{memberOverflow}}" class="inv-member-overflow">+{{memberOverflow}}</view>
+        </view>
+        <view wx:else class="inv-team-empty">
+          <view class="inv-team-empty-mark">
+            <view class="inv-team-empty-dot"></view>
+            <view class="inv-team-empty-dot inv-team-empty-dot--rear"></view>
+          </view>
+          <text>团队</text>
+        </view>
+        <view class="inv-team-meta">
+          <text wx:if="{{memberEntryStatus==='ready'}}" class="inv-team-count">{{memberTotal}}人</text>
+          <text wx:elif="{{memberEntryStatus==='error'}}" class="inv-team-count">团队入口</text>
+          <text wx:else class="inv-team-count">加载中</text>
+          <view class="inv-team-arrow"></view>
         </view>
       </view>
     </view>

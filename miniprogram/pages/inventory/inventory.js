@@ -1,6 +1,9 @@
 const ROUTES = require('../../constants/routes.js');
 const productService = require('../../services/product-service.js');
+const teamService = require('../../services/team-service.js');
 const productView = require('../../utils/product-view.js');
+const avatarCatalog = require('../../constants/member-avatars.js');
+const memberEntry = require('./inventory-members.js');
 
 const STOCK_FILTERS = [
   { value: '', label: '全部' },
@@ -29,21 +32,37 @@ Page({
     warehouseName: '当前仓库',
     placeholder: '搜索产品名称、型号或编号',
     searchFocused: false,
-    canCreateProduct: false
+    canCreateProduct: false,
+    memberEntryStatus: 'loading',
+    memberAvatars: [],
+    memberTotal: 0,
+    memberOverflow: 0
   },
 
   onLoad() {
     this.pageActive = true;
+    this.pageVisible = false;
     this.searchTimer = null;
     this.queryVersion = 0;
     this.preparingPromise = null;
+    this.memberRequestPromise = null;
+    this.memberRequestSequence = 0;
+    this.memberRefreshAfterCurrent = false;
+    this.teamNavigationPending = false;
     this.awaitingCreateReturn = false;
     this.navigatingToStartup = false;
+    this.refreshTeamMembers();
   },
 
   onShow() {
     const app = getApp();
+    this.pageVisible = true;
+    this.teamNavigationPending = false;
     this.applyCurrentRole();
+    if (this.memberRefreshAfterCurrent && !this.memberRequestPromise) {
+      this.memberRefreshAfterCurrent = false;
+    }
+    this.refreshTeamMembers();
     const needsRefresh = Boolean(app.globalData && app.globalData.inventoryRefreshRequired);
     if (needsRefresh && app.globalData) app.globalData.inventoryRefreshRequired = false;
     if (!this.data.initialized || this.awaitingCreateReturn || needsRefresh) {
@@ -52,9 +71,17 @@ Page({
     }
   },
 
+  onHide() {
+    this.pageVisible = false;
+    this.memberRefreshAfterCurrent = true;
+  },
+
   onUnload() {
     this.pageActive = false;
+    this.pageVisible = false;
+    this.memberRefreshAfterCurrent = false;
     this.queryVersion += 1;
+    this.memberRequestSequence += 1;
     if (this.searchTimer) {
       clearTimeout(this.searchTimer);
       this.searchTimer = null;
@@ -62,6 +89,7 @@ Page({
   },
 
   onPullDownRefresh() {
+    this.refreshTeamMembers();
     return this.prepareAndReload({ refreshing: true, forceBootstrap: true })
       .finally(() => {
         wx.stopPullDownRefresh();
@@ -85,6 +113,74 @@ Page({
     this.safeSetData({
       canCreateProduct: role === 'owner' || role === 'admin',
       warehouseName: warehouse && warehouse.name ? warehouse.name : '当前仓库'
+    });
+  },
+
+  refreshTeamMembers() {
+    if (!this.pageActive) {
+      return Promise.resolve();
+    }
+    if (this.memberRequestPromise) {
+      return this.memberRequestPromise;
+    }
+    const sequence = this.memberRequestSequence + 1;
+    this.memberRequestSequence = sequence;
+    this.safeSetData({ memberEntryStatus: 'loading' });
+
+    const currentPromise = teamService.listMembers({ status: 'active' })
+      .then((response) => {
+        if (!this.pageActive || sequence !== this.memberRequestSequence) return;
+        const model = memberEntry.buildMemberEntryModel(response);
+        this.safeSetData({
+          memberEntryStatus: 'ready',
+          memberAvatars: model.visibleMembers,
+          memberTotal: model.total,
+          memberOverflow: model.overflow
+        });
+      })
+      .catch(() => {
+        if (!this.pageActive || sequence !== this.memberRequestSequence) return;
+        this.safeSetData({
+          memberEntryStatus: 'error',
+          memberAvatars: [],
+          memberTotal: 0,
+          memberOverflow: 0
+        });
+      })
+      .finally(() => {
+        if (this.memberRequestPromise === currentPromise) {
+          this.memberRequestPromise = null;
+        }
+        if (this.pageActive && this.pageVisible && this.memberRefreshAfterCurrent) {
+          this.memberRefreshAfterCurrent = false;
+          this.refreshTeamMembers();
+        }
+      });
+    this.memberRequestPromise = currentPromise;
+    return currentPromise;
+  },
+
+  onMemberAvatarError(event) {
+    const memberId = String(event.currentTarget.dataset.memberId || '');
+    const index = this.data.memberAvatars.findIndex((item) => item.id === memberId);
+    if (index < 0) return;
+    const currentPath = this.data.memberAvatars[index].avatarPath;
+    const fallbackPath = avatarCatalog.getAvatarPath('', memberId);
+    const path = `memberAvatars[${index}].avatarPath`;
+    this.safeSetData({ [path]: currentPath === fallbackPath ? '' : fallbackPath });
+  },
+
+  openTeamTab() {
+    if (this.teamNavigationPending) return;
+    this.teamNavigationPending = true;
+    wx.switchTab({
+      url: ROUTES.TEAM,
+      fail: () => {
+        this.teamNavigationPending = false;
+        if (this.pageActive) {
+          wx.showToast({ title: '团队页面打开失败，请重试', icon: 'none' });
+        }
+      }
     });
   },
 
