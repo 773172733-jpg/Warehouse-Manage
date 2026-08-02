@@ -55,7 +55,13 @@ function buildBootstrapResponse(state) {
     membership: hasActiveTeam ? presentMembership(source.membership, source.user) : null,
     team: hasActiveTeam ? presentTeam(source.team) : null,
     warehouse: hasActiveTeam ? presentWarehouse(source.warehouse) : null,
-    onboardingRequired: !hasActiveTeam
+    onboardingRequired: !hasActiveTeam,
+    pendingApplications: hasActiveTeam ? [] : (source.pendingApplications || []).map((item) => ({
+      teamId: item.teamId,
+      teamName: item.teamName,
+      membershipStatus: 'pending',
+      pendingAt: item.pendingAt || null
+    }))
   };
 }
 

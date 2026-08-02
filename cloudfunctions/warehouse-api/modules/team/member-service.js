@@ -95,6 +95,27 @@ async function listMembers(db, user, rawInput) {
   }
 }
 
+async function hasValidStoredTeamContext(transaction, targetUser) {
+  if (!targetUser || !targetUser.currentTeamId || !targetUser.currentWarehouseId) {
+    return false;
+  }
+  const membership = await getDocument(
+    transaction,
+    COLLECTIONS.TEAM_MEMBERS,
+    createMembershipId(targetUser.currentTeamId, targetUser._id)
+  );
+  if (!membership || membership.userId !== targetUser._id ||
+      membership.teamId !== targetUser.currentTeamId || membership.status !== 'active') {
+    return false;
+  }
+  const team = await getDocument(transaction, COLLECTIONS.TEAMS, targetUser.currentTeamId);
+  if (!team || team.status !== 'active' || team.defaultWarehouseId !== targetUser.currentWarehouseId) {
+    return false;
+  }
+  const warehouse = await getDocument(transaction, COLLECTIONS.WAREHOUSES, team.defaultWarehouseId);
+  return Boolean(warehouse && warehouse.teamId === team._id && warehouse.status === 'active');
+}
+
 async function updateSelfProfile(db, user, rawInput) {
   const input = validateMemberProfileUpdateInput(rawInput);
   const access = await requireCurrentTeamAccess(db, user);
@@ -242,16 +263,19 @@ async function reviewMember(db, user, rawInput) {
       if (!targetUser || targetUser.status !== 'active') {
         throw new ApiError(ERROR_CODES.USER_NOT_FOUND, '申请用户不存在或不可用。');
       }
-      const activeResult = await transaction.collection(COLLECTIONS.TEAM_MEMBERS)
-        .where({ userId: target.userId, status: 'active' })
-        .limit(1)
-        .get();
-      if (activeResult.data && activeResult.data[0]) {
-        throw new ApiError(ERROR_CODES.ALREADY_IN_TEAM, '申请用户已经加入其他团队。');
-      }
       if (!owner.team.defaultWarehouseId) {
         throw new ApiError(ERROR_CODES.WAREHOUSE_NOT_FOUND, '默认仓库不存在。');
       }
+      const targetWarehouse = await getDocument(
+        transaction,
+        COLLECTIONS.WAREHOUSES,
+        owner.team.defaultWarehouseId
+      );
+      if (!targetWarehouse || targetWarehouse.teamId !== owner.team._id ||
+          targetWarehouse.status !== 'active') {
+        throw new ApiError(ERROR_CODES.WAREHOUSE_NOT_ACTIVE, '默认仓库不可用。');
+      }
+      const preserveCurrentContext = await hasValidStoredTeamContext(transaction, targetUser);
 
       await transaction.collection(COLLECTIONS.TEAM_MEMBERS).doc(target._id).update({
         data: {
@@ -269,13 +293,15 @@ async function reviewMember(db, user, rawInput) {
           updatedAt: now
         }
       });
-      await transaction.collection(COLLECTIONS.USERS).doc(target.userId).update({
-        data: {
-          currentTeamId: owner.team._id,
-          currentWarehouseId: owner.team.defaultWarehouseId,
-          updatedAt: now
-        }
-      });
+      if (!preserveCurrentContext) {
+        await transaction.collection(COLLECTIONS.USERS).doc(target.userId).update({
+          data: {
+            currentTeamId: owner.team._id,
+            currentWarehouseId: owner.team.defaultWarehouseId,
+            updatedAt: now
+          }
+        });
+      }
       const nextUsedCount = Number(invite.usedCount || 0) + 1;
       await transaction.collection(COLLECTIONS.INVITES).doc(invite._id).update({
         data: {
@@ -455,6 +481,7 @@ async function leaveTeam(db, user, rawInput) {
 
 module.exports = {
   requireOwnerInTransaction,
+  hasValidStoredTeamContext,
   listMembers,
   updateSelfProfile,
   updateAdminNote,

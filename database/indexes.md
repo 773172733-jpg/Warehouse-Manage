@@ -17,6 +17,7 @@
 
 - `idx_members_team_user_unique`：`teamId` 升序 + `userId` 升序，唯一
 - `idx_members_user_status`：`userId` 升序 + `status` 升序，普通
+- `idx_members_user_status_id`：`userId` 升序 + `status` 升序 + `_id` 升序，普通（2C7B1 团队列表稳定游标与 bootstrap 确定性选择）
 - `idx_members_team_status_role`：`teamId` 升序 + `status` 升序 + `role` 升序，普通
 - `idx_members_user_updated`：`userId` 升序 + `updatedAt` 降序，普通（查询当前用户最近申请结果）
 

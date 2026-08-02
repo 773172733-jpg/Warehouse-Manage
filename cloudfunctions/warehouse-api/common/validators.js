@@ -7,6 +7,8 @@ const WAREHOUSE_NAME_MAX_LENGTH = 30;
 const REQUEST_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/;
 const INVITE_CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6,8}$/;
 const MEMBER_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
+const TEAM_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
+const CURSOR_PATTERN = /^[A-Za-z0-9_-]{1,512}$/;
 const FORBIDDEN_IDENTITY_FIELDS = ['openId', 'userId', 'teamId', 'warehouseId', 'createdBy', 'invitedBy'];
 const {
   normalizeTeamNickname,
@@ -174,6 +176,44 @@ function validateLeaveInput(data) {
   return { requestKey: validateRequestKey(source.requestKey) };
 }
 
+function validateTeamMineListInput(data) {
+  const source = data && typeof data === 'object' ? data : {};
+  rejectUnknownFields(source, ['cursor', 'limit', 'statuses']);
+  const cursor = normalizeText(source.cursor);
+  if (cursor && !CURSOR_PATTERN.test(cursor)) {
+    throw new ApiError(ERROR_CODES.INVALID_CURSOR, '团队列表游标无效。');
+  }
+  const limit = source.limit === undefined ? 20 : Number(source.limit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new ApiError(ERROR_CODES.INVALID_PAGE_SIZE, '团队列表每页数量需为1至50。');
+  }
+  const statuses = source.statuses === undefined
+    ? ['active', 'pending']
+    : source.statuses;
+  if (!Array.isArray(statuses) || !statuses.length ||
+      statuses.some((status) => !['active', 'pending'].includes(status))) {
+    throw new ApiError(ERROR_CODES.INVALID_INPUT, '团队关系状态筛选值无效。');
+  }
+  return {
+    cursor,
+    limit,
+    statuses: Array.from(new Set(statuses))
+  };
+}
+
+function validateTeamSwitchInput(data) {
+  const source = data && typeof data === 'object' ? data : {};
+  rejectUnknownFields(source, ['targetTeamId', 'requestKey']);
+  const targetTeamId = normalizeText(source.targetTeamId);
+  if (!TEAM_ID_PATTERN.test(targetTeamId)) {
+    throw new ApiError(ERROR_CODES.INVALID_INPUT, '目标团队标识无效。');
+  }
+  return {
+    targetTeamId,
+    requestKey: validateRequestKey(source.requestKey)
+  };
+}
+
 function validateMemberProfileUpdateInput(data) {
   const source = data && typeof data === 'object' ? data : {};
   rejectUnknownFields(source, ['teamNickname', 'avatarKey']);
@@ -245,6 +285,8 @@ module.exports = {
   validateMemberId,
   rejectUnknownFields,
   validateMemberListInput,
+  validateTeamMineListInput,
+  validateTeamSwitchInput,
   validateMemberReviewInput,
   validateMemberRoleInput,
   validateMemberRemoveInput,

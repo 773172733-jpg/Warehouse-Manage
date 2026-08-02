@@ -174,23 +174,15 @@ async function applyToJoin(db, user, rawInput) {
         throw new ApiError(ERROR_CODES.TEAM_NOT_ACTIVE, '邀请码所属团队不可用。');
       }
 
-      const activeResult = await transaction.collection(COLLECTIONS.TEAM_MEMBERS)
-        .where({ userId: user._id, status: 'active' })
-        .limit(1)
-        .get();
-      if ((activeResult.data && activeResult.data[0]) || lockedUser.currentTeamId) {
-        throw new ApiError(ERROR_CODES.ALREADY_IN_TEAM, '你已经加入有效团队。');
-      }
-
       const existing = await getDocument(transaction, COLLECTIONS.TEAM_MEMBERS, membershipId);
       if (existing && existing.status === 'active') {
         throw new ApiError(ERROR_CODES.ALREADY_IN_TEAM, '你已经加入该团队。');
       }
       if (existing && existing.status === 'pending') {
-        return;
+        throw new ApiError(ERROR_CODES.JOIN_REQUEST_ALREADY_PENDING, '你对该团队的申请已存在。');
       }
       if (existing && existing.status === 'removed' && existing.applyRequestKey === input.requestKey) {
-        return;
+        throw new ApiError(ERROR_CODES.DUPLICATE_REQUEST, '请使用新的请求标识重新申请。');
       }
 
       const now = db.serverDate();

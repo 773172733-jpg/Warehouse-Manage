@@ -3,6 +3,8 @@ const systemPing = require('./modules/system/ping.js');
 const userBootstrap = require('./modules/user/bootstrap.js');
 const teamCreate = require('./modules/team/create.js');
 const teamCurrent = require('./modules/team/current.js');
+const teamMineList = require('./modules/team/mine-list.js');
+const teamSwitch = require('./modules/team/switch.js');
 const teamInviteCurrent = require('./modules/team/invite-current.js');
 const teamInviteRefresh = require('./modules/team/invite-refresh.js');
 const teamJoinApply = require('./modules/team/join-apply.js');
@@ -42,6 +44,8 @@ const ACTION_HANDLERS = {
   'user.bootstrap': userBootstrap,
   'team.create': teamCreate,
   'team.current': teamCurrent,
+  'team.mine.list': teamMineList,
+  'team.switch': teamSwitch,
   'team.invite.current': teamInviteCurrent,
   'team.invite.refresh': teamInviteRefresh,
   'team.join.apply': teamJoinApply,

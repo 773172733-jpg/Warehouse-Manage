@@ -49,22 +49,16 @@ function requireRole(membership, requiredRole) {
 }
 
 async function findActiveMembershipForUser(db, user) {
-  if (user.currentTeamId) {
-    const current = await getDocument(
-      db,
-      COLLECTIONS.TEAM_MEMBERS,
-      createMembershipId(user.currentTeamId, user._id)
-    );
-    if (current && current.status === 'active') {
-      return current;
-    }
+  if (!user.currentTeamId) {
+    return null;
   }
-
-  const result = await db.collection(COLLECTIONS.TEAM_MEMBERS)
-    .where({ userId: user._id, status: 'active' })
-    .limit(1)
-    .get();
-  return result.data && result.data[0] ? result.data[0] : null;
+  const current = await getDocument(
+    db,
+    COLLECTIONS.TEAM_MEMBERS,
+    createMembershipId(user.currentTeamId, user._id)
+  );
+  return current && current.userId === user._id && current.teamId === user.currentTeamId &&
+    current.status === 'active' ? current : null;
 }
 
 async function requireCurrentTeamAccess(db, user) {
@@ -80,6 +74,10 @@ async function requireCurrentTeamAccess(db, user) {
     const warehouse = team.defaultWarehouseId
       ? await getDocument(db, COLLECTIONS.WAREHOUSES, team.defaultWarehouseId)
       : null;
+    if (!warehouse || warehouse.status !== 'active' || warehouse.teamId !== team._id ||
+        user.currentWarehouseId !== warehouse._id) {
+      throw new ApiError(ERROR_CODES.WAREHOUSE_NOT_ACTIVE, '当前仓库上下文无效，请重新初始化。');
+    }
     return { membership, team, warehouse };
   } catch (error) {
     if (isApiError(error)) {
