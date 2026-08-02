@@ -4,6 +4,7 @@ var ROUTES = require('../../constants/routes.js');
 var createUtils = require('./product-create-utils.js');
 var productView = require('../../utils/product-view.js');
 var SYSTEM_ASSETS = require('../../constants/product-cover-assets.js').SYSTEM_ASSETS;
+var teamContext = require('../../utils/team-context.js');
 
 var COVER_COLORS = [
   { name: '浅绿', value: '#EAF6EF' },
@@ -133,6 +134,7 @@ Page({
 
   onLoad: function (query) {
     this.pageActive = true;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.createCompleted = false;
     var mode = query && query.mode === 'edit' ? 'edit' : 'create';
     var warehouseProductId = mode === 'edit' ? productView.getWarehouseProductId(query) : '';
@@ -150,8 +152,18 @@ Page({
     this.pageActive = false;
   },
 
+  onShow: function () {
+    if (teamContext.syncPage(this, getApp().globalData)) {
+      this.pageActive = false;
+      wx.showToast({ title: '团队已切换，请重新选择产品', icon: 'none' });
+      wx.switchTab({ url: ROUTES.INVENTORY });
+    }
+  },
+
   safeSetData: function (updates, callback) {
     if (!this.pageActive) return;
+    if (this.teamContextVersion !== undefined && typeof getApp === 'function' &&
+        !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
     this.setData(updates, callback);
   },
 

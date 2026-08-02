@@ -2,6 +2,7 @@ const ROUTES = require('../../constants/routes.js');
 const { ERROR_CODES } = require('../../constants/errors.js');
 const teamService = require('../../services/team-service.js');
 const utils = require('./team-utils.js');
+const teamContext = require('../../utils/team-context.js');
 
 const DEFAULT_INVITE_HOURS = 24;
 const DEFAULT_INVITE_MAX_USES = 20;
@@ -48,10 +49,19 @@ Page({
     this.memberRoleIntent = null;
     this.memberRemoveIntent = null;
     this.leaveIntent = null;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.setData({ noteEditorOpen: false, noteSaving: false });
   },
 
   onShow() {
+    teamContext.syncPage(this, getApp().globalData, () => {
+      this.refreshSequence += 1;
+      this.setData({
+        pageStatus: 'loading', activeMembers: [], filteredMembers: [],
+        pendingMembers: [], keyword: '', activeRole: 'all', selectedMember: null,
+        memberSheetOpen: false
+      });
+    });
     this.refreshPage({ forceBootstrap: true });
   },
 
@@ -94,6 +104,8 @@ Page({
           return null;
         }
 
+        this.teamContextVersion = teamContext.capture(app.globalData);
+
         const currentRole = result.membership.role;
         const permission = utils.getPagePermissionFlags(currentRole);
         this.setData({
@@ -119,6 +131,7 @@ Page({
 
         return Promise.all([activeRequest, pendingRequest, inviteRequest])
           .then(([activeResponse, pendingResponse, inviteResult]) => ({
+            contextVersion: this.teamContextVersion,
             currentRole,
             permission,
             activeResponse,
@@ -127,7 +140,8 @@ Page({
           }));
       })
       .then((payload) => {
-        if (!payload || !this.isActive || sequence !== this.refreshSequence) {
+        if (!payload || !this.isActive || sequence !== this.refreshSequence ||
+            !teamContext.isCurrent(getApp().globalData, payload.contextVersion)) {
           return;
         }
 
@@ -178,7 +192,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.isActive || sequence !== this.refreshSequence) {
+        if (!this.isActive || sequence !== this.refreshSequence ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) {
           return;
         }
         if (utils.isMembershipContextInvalid(error)) {

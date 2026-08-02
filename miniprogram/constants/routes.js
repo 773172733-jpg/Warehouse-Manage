@@ -2,6 +2,7 @@ const ROUTES = {
   STARTUP: '/pages/startup/startup',
   TEAM_SETUP: '/pages/team-setup/team-setup',
   TEAM_JOIN: '/pages/team-join/team-join',
+  TEAM_SWITCH: '/pages/team-switch/team-switch',
   INVENTORY: '/pages/inventory/inventory',
   STOCK_ALERTS: '/pages/stock-alerts/stock-alerts',
   PRODUCT_DETAIL: '/pages/product-detail/product-detail',

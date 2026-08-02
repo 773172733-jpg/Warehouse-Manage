@@ -1,6 +1,7 @@
 const ROUTES = require('../../constants/routes.js');
 const productService = require('../../services/product-service.js');
 const productView = require('../../utils/product-view.js');
+const teamContext = require('../../utils/team-context.js');
 
 const ALERT_FILTERS = [
   { value: 'low', label: '低库存' },
@@ -61,6 +62,7 @@ Page({
     this.preparingPromise = null;
     this.awaitingStockReturn = false;
     this.navigatingToStartup = false;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     const alertType = normalizeAlertType(query && query.alertType);
     this.setData({
       alertType,
@@ -70,6 +72,13 @@ Page({
 
   onShow() {
     const app = getApp();
+    const contextChanged = teamContext.syncPage(this, app.globalData, () => {
+      this.queryVersion += 1;
+      this.setData({
+        items: [], keyword: '', selectedCategory: '全部', initialized: false,
+        nextCursor: null, hasMore: false, overviewCount: 0, loading: true
+      });
+    });
     this.applyCurrentContext();
     const refreshRequired = Boolean(
       app.globalData && app.globalData.stockAlertsRefreshRequired
@@ -77,7 +86,7 @@ Page({
     if (refreshRequired && app.globalData) {
       app.globalData.stockAlertsRefreshRequired = false;
     }
-    if (!this.data.initialized || refreshRequired || this.awaitingStockReturn) {
+    if (!this.data.initialized || refreshRequired || this.awaitingStockReturn || contextChanged) {
       this.awaitingStockReturn = false;
       this.prepareAndReload();
     }
@@ -181,7 +190,8 @@ Page({
     });
     return productService.listProducts(this.buildListParams())
       .then((response) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const normalized = productView.normalizeListResponse(response);
         const items = productView.mergeInventoryItems(
           [],
@@ -202,7 +212,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         if (productView.isContextInvalid(error)) return this.recoverContext();
         this.safeSetData({
           items: [],
@@ -226,7 +237,8 @@ Page({
     this.safeSetData({ loadingMore: true, error: '' });
     return productService.listProducts(this.buildListParams(cursor))
       .then((response) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const normalized = productView.normalizeListResponse(response);
         const items = productView.mergeInventoryItems(
           this.data.items,
@@ -241,7 +253,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         if (error && error.code === 'INVALID_CURSOR') {
           wx.showToast({ title: '筛选已变化，正在重新加载', icon: 'none' });
           return this.reload();

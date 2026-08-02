@@ -69,7 +69,15 @@ function normalizeBootstrapResult(result) {
     membership: hasActiveTeam ? membership : null,
     team: hasActiveTeam ? team : null,
     warehouse: hasActiveTeam && warehouse && warehouse.status === 'active' ? warehouse : null,
-    onboardingRequired: !hasActiveTeam
+    onboardingRequired: !hasActiveTeam,
+    pendingApplications: hasActiveTeam || !Array.isArray(source.pendingApplications)
+      ? []
+      : source.pendingApplications.map((item) => ({
+        teamId: String(item.teamId || ''),
+        teamName: item.teamName || '未命名团队',
+        membershipStatus: 'pending',
+        pendingAt: item.pendingAt || null
+      })).filter((item) => item.teamId)
   };
 }
 

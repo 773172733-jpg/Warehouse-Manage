@@ -4,6 +4,7 @@ const productService = require('../../services/product-service.js');
 const stockService = require('../../services/stock-service.js');
 const productView = require('../../utils/product-view.js');
 const { createRequestKey } = require('../../utils/request-key.js');
+const teamContext = require('../../utils/team-context.js');
 
 const STOCK_MAX = 999999999;
 const REMARK_MAX = 100;
@@ -112,6 +113,7 @@ Page({
     this.loadingVersion = 0;
     this.mutationRequestKey = '';
     this.mutationRequestSignature = '';
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.calcNavStyle();
 
     const requestedMode = query && query.mode;
@@ -155,8 +157,21 @@ Page({
     this.loadingVersion += 1;
   },
 
+  onShow() {
+    if (teamContext.syncPage(this, getApp().globalData)) {
+      this.pageActive = false;
+      this.loadingVersion += 1;
+      wx.showToast({ title: '团队已切换，请重新选择产品', icon: 'none' });
+      wx.switchTab({ url: ROUTES.INVENTORY });
+    }
+  },
+
   safeSetData(updates, callback) {
-    if (this.pageActive) this.setData(updates, callback);
+    const contextAvailable = typeof getApp === 'function';
+    if (this.pageActive && (this.teamContextVersion === undefined || !contextAvailable ||
+        teamContext.isCurrent(getApp().globalData, this.teamContextVersion))) {
+      this.setData(updates, callback);
+    }
   },
 
   loadProduct(options) {

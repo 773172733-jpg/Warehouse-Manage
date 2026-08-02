@@ -2,6 +2,7 @@ const ROUTES = require('../../constants/routes.js');
 const productService = require('../../services/product-service.js');
 const productView = require('../../utils/product-view.js');
 const { createRequestKey } = require('../../utils/request-key.js');
+const teamContext = require('../../utils/team-context.js');
 
 Page({
   data: {
@@ -27,7 +28,24 @@ Page({
     this.restoringProducts = Object.create(null);
     this.deleteIntents = Object.create(null);
     this.deletingProducts = Object.create(null);
+    this.hasShown = false;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.verifyAccessAndLoad();
+  },
+
+  onShow() {
+    const changed = teamContext.syncPage(this, getApp().globalData, () => {
+      this.queryVersion += 1;
+      this.setData({
+        items: [], keyword: '', selectedCategory: '全部', initialized: false,
+        nextCursor: null, hasMore: false, loading: true
+      });
+    });
+    if (!this.hasShown) {
+      this.hasShown = true;
+      return;
+    }
+    if (changed) this.verifyAccessAndLoad();
   },
 
   onUnload() {
@@ -82,7 +100,8 @@ Page({
     });
     return productService.listRemovedProducts(productView.buildRemovedListParams(this.data))
       .then((response) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const result = productView.normalizeRemovedListResponse(response);
         this.safeSetData({
           items: result.items.map((item) => Object.assign({}, item, {
@@ -107,7 +126,8 @@ Page({
     return productService.listRemovedProducts(
       productView.buildRemovedListParams(this.data, this.data.nextCursor)
     ).then((response) => {
-      if (!this.pageActive || version !== this.queryVersion) return;
+      if (!this.pageActive || version !== this.queryVersion ||
+          !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
       const result = productView.normalizeRemovedListResponse(response);
       const byId = new Map(this.data.items.map((item) => [item.warehouseProductId, item]));
       result.items.forEach((item) => byId.set(item.warehouseProductId, Object.assign({}, item, {
@@ -124,7 +144,8 @@ Page({
   },
 
   handleLoadError(error, version, loadingMore) {
-    if (!this.pageActive || version !== this.queryVersion) return;
+    if (!this.pageActive || version !== this.queryVersion ||
+        !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
     if (productView.isContextInvalid(error)) {
       wx.reLaunch({ url: ROUTES.STARTUP });
       return;

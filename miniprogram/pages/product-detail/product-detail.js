@@ -2,6 +2,7 @@ const ROUTES = require('../../constants/routes.js');
 const productService = require('../../services/product-service.js');
 const productView = require('../../utils/product-view.js');
 const { createRequestKey } = require('../../utils/request-key.js');
+const teamContext = require('../../utils/team-context.js');
 
 Page({
   data: {
@@ -29,6 +30,7 @@ Page({
     this.navigatingToStartup = false;
     this.awaitingEditReturn = false;
     this.removeRequestKey = '';
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.calcNavStyle();
     this.warehouseProductId = productView.getWarehouseProductId(query);
     if (!this.warehouseProductId) {
@@ -50,7 +52,11 @@ Page({
   },
 
   onShow() {
-    if (this.awaitingEditReturn || this.awaitingStockReturn) {
+    const changed = teamContext.syncPage(this, getApp().globalData, () => {
+      this.requestVersion += 1;
+      this.setData({ product: null, warehouseProduct: null, loaded: false, loading: true });
+    });
+    if (changed || this.awaitingEditReturn || this.awaitingStockReturn) {
       this.awaitingEditReturn = false;
       this.awaitingStockReturn = false;
       this.loadDetail();
@@ -72,7 +78,8 @@ Page({
       warehouseProductId: this.warehouseProductId
     })
       .then((response) => {
-        if (!this.pageActive || version !== this.requestVersion) return;
+        if (!this.pageActive || version !== this.requestVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const detail = productView.mapProductDetail(response);
         const stockMeta = computeStockMeta(detail.warehouseProduct, detail.product.unit);
         this.safeSetData({
@@ -91,7 +98,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.requestVersion) return;
+        if (!this.pageActive || version !== this.requestVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         if (productView.isContextInvalid(error)) {
           return this.recoverContext();
         }

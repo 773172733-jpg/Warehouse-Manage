@@ -3,6 +3,7 @@
     "pages/startup/startup",
     "pages/team-setup/team-setup",
     "pages/team-join/team-join",
+    "pages/team-switch/team-switch",
     "pages/inventory/inventory",
     "pages/stock-alerts/stock-alerts",
     "pages/product-detail/product-detail",

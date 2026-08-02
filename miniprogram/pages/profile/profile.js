@@ -2,6 +2,7 @@ var utils = require('./profile-utils.js');
 var ROUTES = require('../../constants/routes.js');
 var avatarCatalog = require('../../constants/member-avatars.js');
 var teamService = require('../../services/team-service.js');
+var teamContext = require('../../utils/team-context.js');
 
 var MODAL_CONTENT = {
   help: {
@@ -72,11 +73,21 @@ Page({
 
   onLoad: function () {
     this.isActive = true;
+    this.refreshSequence = 0;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.applyLocalState();
   },
 
   onShow: function () {
+    teamContext.syncPage(this, getApp().globalData, () => {
+      this.refreshSequence += 1;
+      this.setData({ user: {}, team: {}, hasTeam: false });
+    });
     this.refreshProfile();
+  },
+
+  openTeamSwitch: function () {
+    wx.navigateTo({ url: ROUTES.TEAM_SWITCH });
   },
 
   onUnload: function () {
@@ -98,12 +109,17 @@ Page({
   },
 
   refreshProfile: function () {
+    var sequence = this.refreshSequence + 1;
+    this.refreshSequence = sequence;
     return getApp().bootstrap({ forceRefresh: true })
       .then(() => {
-        if (this.isActive) this.applyLocalState();
+        if (this.isActive && sequence === this.refreshSequence) {
+          this.teamContextVersion = teamContext.capture(getApp().globalData);
+          this.applyLocalState();
+        }
       })
       .catch(() => {
-        if (this.isActive && !this.data.user.name) {
+        if (this.isActive && sequence === this.refreshSequence && !this.data.user.name) {
           wx.showToast({ title: '个人资料加载失败，请重试', icon: 'none' });
         }
       });

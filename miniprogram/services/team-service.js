@@ -110,6 +110,27 @@ function leaveTeam(input) {
   return cloudService.callApi('team.leave', buildLeavePayload(input));
 }
 
+function listOwnTeams(input = {}) {
+  return cloudService.callApi('team.mine.list', {
+    cursor: input.cursor || '',
+    limit: input.limit,
+    statuses: input.statuses
+  });
+}
+
+function buildTeamSwitchPayload(input = {}) {
+  return {
+    targetTeamId: input.targetTeamId,
+    requestKey: input.requestKey
+  };
+}
+
+function switchTeam(input) {
+  return cloudService.callApi('team.switch', buildTeamSwitchPayload(input), {
+    loadingTitle: '正在切换'
+  }).then(normalizeRequiredBootstrapResult);
+}
+
 function buildSelfProfilePayload(input = {}) {
   const payload = {};
   if (Object.prototype.hasOwnProperty.call(input, 'teamNickname')) {
@@ -147,6 +168,9 @@ function updateDisplayName(input) {
 module.exports = {
   createTeam,
   getCurrentTeam,
+  listOwnTeams,
+  buildTeamSwitchPayload,
+  switchTeam,
   getCurrentInvite,
   buildInviteRefreshPayload,
   refreshInvite,

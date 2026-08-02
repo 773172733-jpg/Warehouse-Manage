@@ -2,6 +2,7 @@ const ROUTES = require('../../constants/routes.js');
 const { ERROR_CODES, ERROR_MESSAGES } = require('../../constants/errors.js');
 const stockService = require('../../services/stock-service.js');
 const productView = require('../../utils/product-view.js');
+const teamContext = require('../../utils/team-context.js');
 
 const PAGE_SIZE = 20;
 const TYPE_OPTIONS = Object.freeze([
@@ -165,16 +166,24 @@ Page({
     this.firstPagePromise = null;
     this.pendingRefresh = false;
     this.hasShown = false;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.loadFirstPage();
   },
 
   onShow() {
+    const contextChanged = teamContext.syncPage(this, getApp().globalData, () => {
+      this.listVersion += 1;
+      this.setData({
+        records: [], groups: [], nextCursor: '', hasMore: false,
+        activeType: 'all', activeDateRange: 'all', loading: true
+      });
+    });
     const shouldRefresh = this.consumeRefreshMarker();
     if (!this.hasShown) {
       this.hasShown = true;
       return;
     }
-    if (shouldRefresh) {
+    if (shouldRefresh || contextChanged) {
       this.loadFirstPage({ queueIfLoading: true });
     }
   },
@@ -219,7 +228,8 @@ Page({
   fetchPage(cursor, version) {
     return stockService.listWarehouseStockRecords(this.buildPayload(cursor))
       .then((response) => {
-        if (!this.pageActive || version !== this.listVersion) {
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) {
           return { items: [], nextCursor: '', hasMore: false };
         }
         return {
@@ -249,7 +259,8 @@ Page({
     });
     const currentPromise = this.fetchPage('', version)
       .then((page) => {
-        if (!this.pageActive || version !== this.listVersion) return;
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const records = page.items.map(mapRecord);
         this.safeSetData({
           loading: false,
@@ -262,7 +273,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.listVersion) return;
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         if (productView.isContextInvalid(error)) {
           this.recoverContext();
           return;
@@ -294,7 +306,8 @@ Page({
     this.safeSetData({ loadingMore: true });
     return this.fetchPage(this.data.nextCursor, version)
       .then((page) => {
-        if (!this.pageActive || version !== this.listVersion) return;
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const existingIds = this.data.records.reduce((map, record) => {
           map[record.id] = true;
           return map;
@@ -311,7 +324,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.listVersion) return;
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         this.safeSetData({ loadingMore: false });
         wx.showToast({
           title: getListErrorMessage(error),

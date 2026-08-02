@@ -22,8 +22,9 @@ Page({
     accessError: ''
   },
 
-  onLoad() {
+  onLoad(query) {
     this.isActive = true;
+    this.multiTeamMode = Boolean(query && query.from === 'team-switch');
     this.isNavigating = false;
     this.accessPromise = null;
     this.pendingRequestKey = '';
@@ -31,7 +32,11 @@ Page({
   },
 
   onShow() {
-    this.ensureNoActiveTeam();
+    if (this.multiTeamMode) {
+      this.setData({ accessChecking: false, accessError: '' });
+    } else {
+      this.ensureNoActiveTeam();
+    }
   },
 
   onUnload() {
@@ -249,7 +254,7 @@ Page({
 
   handleJoinTeam() {
     wx.navigateTo({
-      url: ROUTES.TEAM_JOIN,
+      url: ROUTES.TEAM_JOIN + (this.multiTeamMode ? '?from=team-switch' : ''),
       fail: () => {
         if (this.isActive) {
           this.setData({ errorMessage: '加入团队页面打开失败，请稍后重试。' });

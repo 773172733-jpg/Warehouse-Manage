@@ -25,8 +25,9 @@ Page({
     reviewMessage: ''
   },
 
-  onLoad() {
+  onLoad(query) {
     this.isActive = true;
+    this.multiTeamMode = Boolean(query && query.from === 'team-switch');
     this.isNavigating = false;
     this.statusSequence = 0;
     this.statusPromise = null;
@@ -36,7 +37,13 @@ Page({
   },
 
   onShow() {
-    this.checkIdentityAndStatus();
+    if (this.multiTeamMode) {
+      if (this.data.viewState === 'loading') {
+        this.setData({ viewState: JOIN_VIEW_STATES.INPUT, refreshing: false });
+      }
+    } else {
+      this.checkIdentityAndStatus();
+    }
   },
 
   onUnload() {
@@ -211,12 +218,16 @@ Page({
       code: this.pendingIntent.code,
       requestKey: this.pendingIntent.requestKey
     })
-      .then(() => {
+      .then((response) => {
         if (!this.isActive) {
           return;
         }
         this.pendingIntent = null;
         this.setData({ code: '' });
+        if (this.multiTeamMode) {
+          this.applyMappedState(mapJoinStatus(response));
+          return;
+        }
         return this.loadJoinStatus();
       })
       .catch((error) => {
@@ -230,7 +241,15 @@ Page({
         }
         if (error && error.code === ERROR_CODES.JOIN_REQUEST_ALREADY_PENDING) {
           this.pendingIntent = null;
-          this.loadJoinStatus();
+          if (this.multiTeamMode) {
+            this.setData({
+              viewState: JOIN_VIEW_STATES.INPUT,
+              submitting: false,
+              errorMessage: error.message || '你对该团队的申请已存在'
+            });
+          } else {
+            this.loadJoinStatus();
+          }
           return;
         }
         this.setData({

@@ -3,6 +3,7 @@ const { ERROR_CODES, ERROR_MESSAGES } = require('../../constants/errors.js');
 const productService = require('../../services/product-service.js');
 const stockService = require('../../services/stock-service.js');
 const productView = require('../../utils/product-view.js');
+const teamContext = require('../../utils/team-context.js');
 
 const PAGE_SIZE = 20;
 const TYPE_OPTIONS = Object.freeze([
@@ -111,6 +112,7 @@ Page({
     this.pendingFirstPageRefresh = false;
     this.listVersion = 0;
     this.detailVersion = 0;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.calcNavStyle();
     this.warehouseProductId = productView.getWarehouseProductId(query);
     if (!this.warehouseProductId) {
@@ -124,12 +126,20 @@ Page({
   },
 
   onShow() {
+    const contextChanged = teamContext.syncPage(this, getApp().globalData, () => {
+      this.listVersion += 1;
+      this.detailVersion += 1;
+      this.setData({
+        product: null, records: [], nextCursor: '', hasMore: false,
+        activeType: 'all', loading: true, error: ''
+      });
+    });
     const shouldRefresh = this.consumeRefreshMarker();
     if (!this.hasShown) {
       this.hasShown = true;
       return;
     }
-    if (shouldRefresh) {
+    if (shouldRefresh || contextChanged) {
       this.loadFirstPage({
         refreshProduct: true,
         queueIfLoading: true
@@ -199,7 +209,8 @@ Page({
     return productService.getProductDetail({
       warehouseProductId: this.warehouseProductId
     }).then((response) => {
-      if (!this.pageActive || version !== this.detailVersion) return;
+      if (!this.pageActive || version !== this.detailVersion ||
+          !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
       const detail = productView.mapProductDetail(response);
       this.safeSetData({
         product: {
@@ -239,7 +250,8 @@ Page({
         : this.loadProductSummary(),
       this.fetchRecordPage('', version)
     ]).then((results) => {
-      if (!this.pageActive || version !== this.listVersion) return;
+      if (!this.pageActive || version !== this.listVersion ||
+          !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
       const page = results[1];
       const unit = this.data.product ? this.data.product.unit : '';
       this.safeSetData({
@@ -249,7 +261,8 @@ Page({
         hasMore: Boolean(page.hasMore)
       });
     }).catch((error) => {
-      if (!this.pageActive || version !== this.listVersion) return;
+      if (!this.pageActive || version !== this.listVersion ||
+          !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
       if (productView.isContextInvalid(error)) {
         this.recoverContext();
         return;
@@ -279,7 +292,8 @@ Page({
       cursor: cursor || undefined,
       pageSize: PAGE_SIZE
     }).then((response) => {
-      if (!this.pageActive || version !== this.listVersion) {
+      if (!this.pageActive || version !== this.listVersion ||
+          !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) {
         return { items: [], nextCursor: '', hasMore: false };
       }
       return {
@@ -299,7 +313,8 @@ Page({
     this.safeSetData({ loadingMore: true });
     return this.fetchRecordPage(this.data.nextCursor, version)
       .then((page) => {
-        if (!this.pageActive || version !== this.listVersion) return;
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const unit = this.data.product ? this.data.product.unit : '';
         const nextItems = page.items.map((item) => mapRecord(item, unit));
         this.safeSetData({
@@ -310,7 +325,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.listVersion) return;
+        if (!this.pageActive || version !== this.listVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         this.safeSetData({ loadingMore: false });
         wx.showToast({
           title: getListErrorMessage(error),

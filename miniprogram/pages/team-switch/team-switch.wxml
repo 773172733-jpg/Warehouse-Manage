@@ -1,0 +1,39 @@
+<view class="switch-page">
+  <view class="page-copy">
+    <text class="page-title">选择团队</text>
+    <text class="page-subtitle">每个团队的角色和仓库数据相互独立</text>
+  </view>
+
+  <view class="actions">
+    <button class="action-button" bindtap="openCreate">创建新团队</button>
+    <button class="action-button action-button--secondary" bindtap="openJoin">邀请码加入</button>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-text">正在读取团队列表...</view>
+  <view wx:elif="{{error}}" class="state-card">
+    <text>{{error}}</text>
+    <button class="retry-button" bindtap="loadFirstPage">重新加载</button>
+  </view>
+  <view wx:elif="{{!items.length}}" class="state-text">暂无可显示的团队或申请</view>
+
+  <view wx:else class="team-list">
+    <view
+      wx:for="{{items}}"
+      wx:key="teamId"
+      class="team-row {{item.isCurrent ? 'team-row--current' : ''}} {{item.canSwitch ? '' : 'team-row--disabled'}}"
+      data-team-id="{{item.teamId}}"
+      bindtap="handleTeamTap"
+    >
+      <view class="team-copy">
+        <view class="team-title-line">
+          <text class="team-name">{{item.teamName}}</text>
+          <text wx:if="{{item.isCurrent}}" class="current-badge">当前</text>
+          <text wx:elif="{{item.membershipStatus === 'pending'}}" class="pending-badge">待审核</text>
+        </view>
+        <text class="team-meta">{{item.roleLabel}} · {{item.warehouseName}} · {{item.statusLabel}}</text>
+      </view>
+      <text class="team-action">{{switchingTeamId === item.teamId ? '切换中' : (item.canSwitch ? (item.isCurrent ? '使用中' : '切换') : '不可切换')}}</text>
+    </view>
+    <button wx:if="{{nextCursor}}" class="more-button" loading="{{loadingMore}}" disabled="{{loadingMore}}" bindtap="loadMore">加载更多</button>
+  </view>
+</view>

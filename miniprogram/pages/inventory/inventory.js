@@ -1,6 +1,7 @@
 const ROUTES = require('../../constants/routes.js');
 const productService = require('../../services/product-service.js');
 const productView = require('../../utils/product-view.js');
+const teamContext = require('../../utils/team-context.js');
 
 const STOCK_FILTERS = [
   { value: '', label: '全部' },
@@ -39,14 +40,23 @@ Page({
     this.preparingPromise = null;
     this.awaitingCreateReturn = false;
     this.navigatingToStartup = false;
+    this.teamContextVersion = teamContext.capture(getApp().globalData);
   },
 
   onShow() {
     const app = getApp();
+    const contextChanged = teamContext.syncPage(this, app.globalData, () => {
+      this.queryVersion += 1;
+      this.setData({
+        items: [], keyword: '', selectedCategory: '全部', selectedStockStatus: '',
+        initialized: false, nextCursor: null, hasMore: false,
+        summary: { total: 0, lowCount: 0, outCount: 0 }
+      });
+    });
     this.applyCurrentRole();
     const needsRefresh = Boolean(app.globalData && app.globalData.inventoryRefreshRequired);
     if (needsRefresh && app.globalData) app.globalData.inventoryRefreshRequired = false;
-    if (!this.data.initialized || this.awaitingCreateReturn || needsRefresh) {
+    if (!this.data.initialized || this.awaitingCreateReturn || needsRefresh || contextChanged) {
       this.awaitingCreateReturn = false;
       this.prepareAndReload();
     }
@@ -158,7 +168,8 @@ Page({
     const params = productView.buildListParams(this.data);
     return productService.listProducts(params)
       .then((response) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const normalized = productView.normalizeListResponse(response);
         const items = productView.mergeInventoryItems([], normalized.items);
         this.safeSetData({
@@ -173,7 +184,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         if (productView.isContextInvalid(error)) {
           return this.recoverContext();
         }
@@ -201,7 +213,8 @@ Page({
     const params = productView.buildListParams(this.data, cursor);
     return productService.listProducts(params)
       .then((response) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         const normalized = productView.normalizeListResponse(response);
         const items = productView.mergeInventoryItems(this.data.items, normalized.items);
         this.safeSetData({
@@ -213,7 +226,8 @@ Page({
         });
       })
       .catch((error) => {
-        if (!this.pageActive || version !== this.queryVersion) return;
+        if (!this.pageActive || version !== this.queryVersion ||
+            !teamContext.isCurrent(getApp().globalData, this.teamContextVersion)) return;
         if (error && error.code === 'INVALID_CURSOR') {
           wx.showToast({ title: '列表状态已失效，正在重新加载', icon: 'none' });
           return this.reloadInventory();

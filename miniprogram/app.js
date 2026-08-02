@@ -1,6 +1,7 @@
 const userService = require('./services/user-service.js');
 const env = require('./config/env.js');
 const logger = require('./utils/logger.js');
+const teamContext = require('./utils/team-context.js');
 
 App({
   globalData: {
@@ -10,10 +11,13 @@ App({
     currentRole: null,
     currentWarehouse: null,
     bootstrapStatus: 'idle',
-    stockAlertsRefreshRequired: false
+    stockAlertsRefreshRequired: false,
+    teamContextVersion: 0,
+    pendingApplications: []
   },
 
   bootstrapPromise: null,
+  bootstrapSequence: 0,
 
   onLaunch() {
     this.initCloud();
@@ -52,12 +56,11 @@ App({
   },
 
   applyBootstrapResult(result) {
+    this.bootstrapSequence += 1;
     this.globalData.user = result.user;
+    this.globalData.pendingApplications = result.pendingApplications || [];
     if (result.membership && result.team) {
-      this.globalData.currentMembership = result.membership;
-      this.globalData.currentTeam = result.team;
-      this.globalData.currentRole = result.membership.role;
-      this.globalData.currentWarehouse = result.warehouse;
+      teamContext.commitIdentity(this.globalData, result);
       this.globalData.bootstrapStatus = 'success';
     } else {
       this.clearTeamContext({ bootstrapStatus: 'success' });
@@ -66,41 +69,52 @@ App({
   },
 
   clearTeamContext(options = {}) {
-    this.globalData.currentMembership = null;
-    this.globalData.currentTeam = null;
-    this.globalData.currentRole = null;
-    this.globalData.currentWarehouse = null;
-    this.globalData.stockAlertsRefreshRequired = false;
+    this.bootstrapSequence += 1;
+    teamContext.commitIdentity(this.globalData, {});
+    teamContext.invalidateTeamScopedState(this.globalData);
     this.globalData.bootstrapStatus = options.bootstrapStatus || 'idle';
   },
 
+  getCachedBootstrapResult() {
+    return {
+      user: this.globalData.user,
+      membership: this.globalData.currentMembership,
+      team: this.globalData.currentTeam,
+      warehouse: this.globalData.currentWarehouse,
+      pendingApplications: this.globalData.pendingApplications || [],
+      onboardingRequired: !this.globalData.currentTeam
+    };
+  },
+
   bootstrap(options = {}) {
-    if (this.globalData.bootstrapStatus === 'loading' && this.bootstrapPromise) {
+    const forceRefresh = Boolean(options.forceRefresh || options.force);
+    if (!forceRefresh && this.globalData.bootstrapStatus === 'loading' && this.bootstrapPromise) {
       return this.bootstrapPromise;
     }
 
-    const forceRefresh = Boolean(options.forceRefresh || options.force);
-
     if (!forceRefresh && this.globalData.bootstrapStatus === 'success') {
-      return Promise.resolve({
-        user: this.globalData.user,
-        membership: this.globalData.currentMembership,
-        team: this.globalData.currentTeam,
-        warehouse: this.globalData.currentWarehouse,
-        onboardingRequired: !this.globalData.currentTeam
-      });
+      return Promise.resolve(this.getCachedBootstrapResult());
     }
 
     logger.info('Bootstrap started.');
     this.globalData.bootstrapStatus = 'loading';
+    const sequence = this.bootstrapSequence + 1;
+    const contextVersion = teamContext.capture(this.globalData);
+    this.bootstrapSequence = sequence;
     const currentPromise = userService.bootstrap()
       .then((result) => {
+        if (sequence !== this.bootstrapSequence ||
+            !teamContext.isCurrent(this.globalData, contextVersion)) {
+          return this.getCachedBootstrapResult();
+        }
         this.applyBootstrapResult(result);
         logger.info('Bootstrap succeeded.');
         return result;
       })
       .catch((error) => {
-        this.globalData.bootstrapStatus = 'failed';
+        if (sequence === this.bootstrapSequence) {
+          this.globalData.bootstrapStatus = 'failed';
+        }
         logger.error('Bootstrap failed.', error);
         throw error;
       })
