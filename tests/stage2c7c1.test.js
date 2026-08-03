@@ -7,6 +7,7 @@ const avatarCatalog = require('../miniprogram/constants/member-avatars.js');
 const memberGroup = require('../miniprogram/pages/inventory/inventory-members.js');
 const ROUTES = require('../miniprogram/constants/routes.js');
 const teamContext = require('../miniprogram/utils/team-context.js');
+const teamPageUtils = require('../miniprogram/pages/team/team-utils.js');
 
 const root = path.resolve(__dirname, '..');
 let checks = 0;
@@ -44,6 +45,12 @@ function createDeferred() {
     reject = onReject;
   });
   return { promise, resolve, reject };
+}
+
+function testTeamInitial() {
+  equal(teamPageUtils.getTeamInitial('  NABEL/HBI-慈溪店  '), 'N', '英文团队名使用首字');
+  equal(teamPageUtils.getTeamInitial('  慈溪店  '), '慈', '中文团队名使用首字');
+  equal(teamPageUtils.getTeamInitial(''), '仓', '空团队名使用安全后备字');
 }
 
 function applyData(target, updates) {
@@ -280,6 +287,12 @@ async function testInteractionsAndPermissions() {
   admin.page.onLoad();
   admin.page.applyCurrentContext();
   check(admin.page.data.canCreateProduct, 'Owner/Admin 保留新增权限');
+  admin.page.onAddTap();
+  check(admin.page.data.fabSpinning, '新增按钮点击后立即进入旋转状态');
+  equal(admin.navigateCalls.length, 0, '旋转完成前不提前跳转');
+  await new Promise((resolve) => setTimeout(resolve, 570));
+  check(!admin.page.data.fabSpinning, '旋转一周后恢复静止状态');
+  check(admin.navigateCalls.some((url) => url.includes('mode=create')), '旋转完成后进入原有新增流程');
 }
 
 function testStaticBoundaries() {
@@ -290,6 +303,10 @@ function testStaticBoundaries() {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'miniprogram/pages/inventory/inventory.json'), 'utf8'));
   const app = JSON.parse(fs.readFileSync(path.join(root, 'miniprogram/app.json'), 'utf8'));
   const service = fs.readFileSync(path.join(root, 'miniprogram/services/team-service.js'), 'utf8');
+  const teamPage = fs.readFileSync(path.join(root, 'miniprogram/pages/team/team.js'), 'utf8');
+  const teamMarkup = fs.readFileSync(path.join(root, 'miniprogram/pages/team/team.wxml'), 'utf8');
+  const teamStyles = fs.readFileSync(path.join(root, 'miniprogram/pages/team/team.wxss'), 'utf8');
+  const profileMarkup = fs.readFileSync(path.join(root, 'miniprogram/pages/profile/profile.wxml'), 'utf8');
 
   check(inventory.includes("teamService.listMembers({ status: 'active' })"), '成员头像复用正式 Service');
   check(service.includes("cloudService.callApi('team.member.list'"), '前端 Action 与正式路由一致');
@@ -304,10 +321,25 @@ function testStaticBoundaries() {
   check(markup.includes('创建仓库') && markup.includes('加入仓库'), '无团队状态提供创建和加入入口');
   check(markup.includes('+{{memberOverflow}}') && markup.includes('mode="aspectFit"'), '头像组显示 +N 并保持像素头像比例');
   check(styles.includes('env(safe-area-inset-bottom)') && styles.includes('@media (max-width: 360px)'), '底部安全区和窄屏响应式已处理');
-  check(styles.includes('inv-fab-arrow--top') && styles.includes('inv-fab-arrow--bottom'), '悬浮按钮使用双向圆形箭头装饰');
+  check(markup.includes('/assets/brand/warehouse-go-mark.png') && styles.includes('.inv-brand-mark'), '品牌标题使用右侧红色仓库箭头标');
+  check(markup.includes('/assets/icons/stat-all.png') && markup.includes('/assets/icons/stat-low.png') && markup.includes('/assets/icons/stat-out.png'), '统计卡使用明确的业务图标');
+  check(markup.includes('inv-fab-core') && markup.includes('inv-fab-plus--spinning'), '悬浮按钮使用居中的红色核心和独立加号层');
+  check(!markup.includes('inv-fab-arrow') && !markup.includes('inv-fab-arc') && !markup.includes('inv-fab-rotor'), '悬浮按钮不再渲染箭头和分段圆弧');
+  check(styles.includes('@keyframes inv-fab-plus-spin') && inventory.includes('FAB_ANIMATION_MS'), '仅加号旋转一周后进入新增流程');
+  check(teamMarkup.includes('{{teamInitial}}') && !teamMarkup.includes('>轻</view>'), '团队标识不再写死为“轻”');
+  check(teamPage.includes('utils.getTeamInitial(teamName)'), '团队标识跟随当前团队名刷新');
+  check(!profileMarkup.includes('handleDisbandTeam') && !profileMarkup.includes('danger-warning-icon'), '个人页不再渲染解散入口和警告图标');
+  check(teamMarkup.indexOf('danger-filled-button') > teamMarkup.indexOf('danger-section'), '解散入口位于团队页最底部危险操作区');
+  check(teamMarkup.includes('bindtap="handleDisbandTeam"') && teamPage.includes('executeDisbandTeam(confirmTeamName)'), '团队页承接完整解散确认流程');
+  check(/\.danger-filled-button\s*\{[\s\S]*?background: #E21D2B;[\s\S]*?color: #FFFFFF;/.test(teamStyles), '解散入口使用近通栏红底白字造型');
   check(config.navigationStyle === 'custom', '顶部按微信安全区使用自定义导航布局');
   check(app.pages.includes('pages/inventory/inventory'), 'inventory 页面仍正确注册');
   check(!app.tabBar.custom && app.tabBar.list.length === 4, '保持原生四项 TabBar');
+  check(app.tabBar.selectedColor === '#E21D2B' && app.tabBar.list[1].text === '出入库', '原生 TabBar 使用红色选中态和完整业务名称');
+  app.tabBar.list.forEach((item) => {
+    check(fs.existsSync(path.join(root, 'miniprogram', item.iconPath)), 'TabBar 默认图标存在: ' + item.iconPath);
+    check(fs.existsSync(path.join(root, 'miniprogram', item.selectedIconPath)), 'TabBar 选中图标存在: ' + item.selectedIconPath);
+  });
 
   const forbiddenNames = ['admin' + 'Note', 'open' + 'Id', 'user' + 'Id'];
   forbiddenNames.forEach((name) => {
@@ -322,7 +354,11 @@ function testStaticBoundaries() {
   check(!changed.some((file) => file.startsWith('cloudfunctions/')), '本阶段不修改 warehouse-api 或图片 Worker');
   check(!changed.some((file) => file.startsWith('database/')), '本阶段不修改集合、索引或权限');
   check(!changed.some((file) => file.includes('stock_records')), '本阶段不修改 stock_records');
-  check(!changed.some((file) => file.includes('tabbar') || file === 'miniprogram/app.json'), '本阶段不取用 WIP TabBar 改造');
+  const themeScan = childProcess.spawnSync('git', ['grep', '-n', '-E', '#078B4B|#06713E|#EAF6EF|#8BBE9F', '--', 'miniprogram/*.wxss', 'miniprogram/**/*.wxss'], {
+    cwd: root,
+    encoding: 'utf8'
+  });
+  check(themeScan.status === 1 && !themeScan.stdout.trim(), '全部页面不得残留旧绿色主色变量');
 
   const testCount = fs.readdirSync(path.join(root, 'tests')).filter((file) => file.endsWith('.test.js')).length;
   equal(testCount, 26, '测试文件数应从 25 增加到 26');
@@ -333,6 +369,7 @@ function testStaticBoundaries() {
 }
 
 async function run() {
+  testTeamInitial();
   testSafeMemberGroup();
   await testTeamIsolation();
   await testProductIsolation();

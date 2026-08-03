@@ -359,6 +359,7 @@ async function testInventoryPage() {
     };
     page.data.initialized = true;
     page.onAddTap();
+    pendingTimers[pendingTimers.length - 1]();
     assert.strictEqual(page.awaitingCreateReturn, true);
     assert.ok(navigation.includes('/pages/product-edit/product-edit?mode=create'));
     page.onShow();
