@@ -1,147 +1,234 @@
 <view class="inv-page">
-  <view class="inv-header">
-    <view class="inv-header-left">
-      <text class="inv-header-title">口袋仓库Go</text>
-      <view class="inv-warehouse-badge">
-        <view class="inv-warehouse-dot"></view>
-        <text class="inv-warehouse-name">{{warehouseName}}</text>
+  <view class="inv-hero">
+    <view class="inv-hero-shape inv-hero-shape--one"></view>
+    <view class="inv-hero-shape inv-hero-shape--two"></view>
+    <view class="inv-nav-spacer" style="{{navSpacerStyle}}"></view>
+    <view class="inv-header">
+      <view class="inv-brand">
+        <view class="inv-brand-icon" aria-hidden="true">
+          <view class="inv-brand-roof"></view>
+          <view class="inv-brand-house">
+            <view class="inv-brand-door"></view>
+          </view>
+        </view>
+        <view class="inv-brand-copy">
+          <text class="inv-brand-title">口袋仓库Go</text>
+          <text class="inv-brand-subtitle">轻松管理库存，高效掌控仓库</text>
+        </view>
       </view>
-    </view>
-    <view class="inv-header-right">
-      <view class="inv-avatar-group">
-        <view class="inv-avatar">
-          <view class="inv-avatar-head"></view>
-          <view class="inv-avatar-body"></view>
+
+      <view
+        wx:if="{{hasTeam}}"
+        class="inv-team-entry"
+        hover-class="inv-team-entry--pressed"
+        bindtap="openTeamTab"
+        aria-role="button"
+        aria-label="进入当前团队成员页面"
+      >
+        <view wx:if="{{memberAvatars.length}}" class="inv-avatar-group">
+          <image
+            wx:for="{{memberAvatars}}"
+            wx:key="id"
+            class="inv-avatar {{index ? 'inv-avatar--offset' : ''}}"
+            src="{{item.avatarPath}}"
+            mode="aspectFit"
+            data-member-id="{{item.id}}"
+            binderror="onMemberAvatarError"
+          ></image>
+          <view wx:if="{{memberOverflow}}" class="inv-member-overflow">+{{memberOverflow}}</view>
+        </view>
+        <view wx:elif="{{memberStatus==='loading'}}" class="inv-member-loading">
+          <view class="inv-member-loading-dot"></view>
+          <view class="inv-member-loading-dot"></view>
+          <view class="inv-member-loading-dot"></view>
+        </view>
+        <view wx:else class="inv-member-fallback">
+          <view class="inv-member-fallback-head"></view>
+          <view class="inv-member-fallback-body"></view>
+        </view>
+        <view class="inv-team-caption">
+          <text class="inv-team-count">{{memberStatus==='ready' ? memberTotal+'人' : '团队'}}</text>
+          <view class="inv-team-arrow"></view>
         </view>
       </view>
     </view>
   </view>
 
-  <view class="inv-search-box {{searchFocused?'inv-search-box--focused':''}}">
-    <view class="inv-search-icon"></view>
-    <input
-      class="inv-search-input"
-      value="{{keyword}}"
-      placeholder="{{placeholder}}"
-      maxlength="40"
-      confirm-type="search"
-      bindinput="onSearchInput"
-      bindfocus="onSearchFocus"
-      bindblur="onSearchBlur"
-    />
-    <view wx:if="{{keyword}}" class="inv-search-clear" catchtap="onSearchClear">
-      <view class="inv-search-clear-x"></view>
+  <view class="inv-content">
+    <view class="inv-search-card {{searchFocused?'inv-search-card--focused':''}} {{!hasTeam?'inv-search-card--disabled':''}}">
+      <view class="inv-search-icon"></view>
+      <input
+        class="inv-search-input"
+        value="{{keyword}}"
+        placeholder="{{placeholder}}"
+        maxlength="40"
+        confirm-type="search"
+        disabled="{{!hasTeam}}"
+        bindinput="onSearchInput"
+        bindfocus="onSearchFocus"
+        bindblur="onSearchBlur"
+      />
+      <view wx:if="{{keyword}}" class="inv-search-clear" catchtap="onSearchClear">
+        <view class="inv-search-clear-x"></view>
+      </view>
+      <view class="inv-search-divider"></view>
+      <view class="inv-scan-button {{scanning?'inv-scan-button--active':''}}" catchtap="onScanTap" aria-role="button" aria-label="扫码搜索">
+        <view class="inv-scan-icon">
+          <view class="inv-scan-corner inv-scan-corner--tl"></view>
+          <view class="inv-scan-corner inv-scan-corner--tr"></view>
+          <view class="inv-scan-corner inv-scan-corner--bl"></view>
+          <view class="inv-scan-corner inv-scan-corner--br"></view>
+          <view class="inv-scan-line"></view>
+        </view>
+      </view>
     </view>
-  </view>
 
-  <view class="inv-summary">
-    <view class="inv-summary-item">
-      <text class="inv-summary-value inv-summary-value--primary">{{summary.total}}种</text>
-      <text class="inv-summary-label">全部产品</text>
+    <view wx:if="{{noTeam && initialized}}" class="inv-no-team">
+      <view class="inv-no-team-mark">
+        <view class="inv-no-team-roof"></view>
+        <view class="inv-no-team-box"></view>
+      </view>
+      <text class="inv-no-team-title">还没有当前仓库</text>
+      <text class="inv-no-team-copy">创建或加入团队后，即可开始管理真实库存。</text>
+      <view class="inv-no-team-actions">
+        <button class="inv-no-team-primary" data-mode="create" bindtap="openTeamSetup">创建仓库</button>
+        <button class="inv-no-team-secondary" data-mode="join" bindtap="openTeamSetup">加入仓库</button>
+      </view>
     </view>
-    <view class="inv-summary-divider"></view>
-    <view class="inv-summary-item inv-summary-item--link" data-alert-type="low" catchtap="onAlertSummaryTap">
-      <text class="inv-summary-value inv-summary-value--warning">{{summary.lowCount}}种</text>
-      <text class="inv-summary-label">低库存 ›</text>
-    </view>
-    <view class="inv-summary-divider"></view>
-    <view class="inv-summary-item inv-summary-item--link" data-alert-type="out" catchtap="onAlertSummaryTap">
-      <text class="inv-summary-value inv-summary-value--danger">{{summary.outCount}}种</text>
-      <text class="inv-summary-label">已缺货 ›</text>
-    </view>
-  </view>
 
-  <view class="inv-stock-filters">
-    <view
-      wx:for="{{stockFilters}}"
-      wx:key="value"
-      class="inv-stock-filter {{selectedStockStatus===item.value?'inv-stock-filter--active':''}}"
-      data-status="{{item.value}}"
-      catchtap="onStockStatusTap"
-    >{{item.label}}</view>
-  </view>
+    <block wx:else>
+      <view class="inv-summary-grid">
+        <view class="inv-summary-card {{selectedStockStatus===''?'inv-summary-card--active':''}}" data-status="" catchtap="onSummaryTap">
+          <view class="inv-summary-icon inv-summary-icon--all"><view class="inv-summary-box"></view></view>
+          <view class="inv-summary-number-row">
+            <text class="inv-summary-number">{{summary.total}}</text><text class="inv-summary-unit">种</text>
+          </view>
+          <text class="inv-summary-label">全部产品</text>
+        </view>
+        <view class="inv-summary-card {{selectedStockStatus==='low'?'inv-summary-card--active':''}}" data-status="low" catchtap="onSummaryTap">
+          <view class="inv-summary-icon inv-summary-icon--low"><view class="inv-summary-alert">!</view></view>
+          <view class="inv-summary-number-row">
+            <text class="inv-summary-number inv-summary-number--low">{{summary.lowCount}}</text><text class="inv-summary-unit">种</text>
+          </view>
+          <text class="inv-summary-label">低库存</text>
+        </view>
+        <view class="inv-summary-card {{selectedStockStatus==='out'?'inv-summary-card--active':''}}" data-status="out" catchtap="onSummaryTap">
+          <view class="inv-summary-icon inv-summary-icon--out"><view class="inv-summary-empty"></view></view>
+          <view class="inv-summary-number-row">
+            <text class="inv-summary-number inv-summary-number--out">{{summary.outCount}}</text><text class="inv-summary-unit">种</text>
+          </view>
+          <text class="inv-summary-label">缺货</text>
+        </view>
+      </view>
 
-  <scroll-view class="inv-categories" scroll-x enhanced show-scrollbar="{{false}}">
-    <view
-      wx:for="{{categories}}"
-      wx:key="*this"
-      class="inv-cat-chip {{selectedCategory===item?'inv-cat-chip--active':''}}"
-      data-category="{{item}}"
-      catchtap="onCategoryTap"
-    >{{item}}</view>
-  </scroll-view>
-
-  <app-loading wx:if="{{loading || refreshing}}" text="正在加载真实库存"></app-loading>
-
-  <error-state
-    wx:elif="{{error && !items.length}}"
-    title="库存加载失败"
-    message="{{error}}"
-    bind:retry="handleRetry"
-  ></error-state>
-
-  <empty-state
-    wx:elif="{{initialized && !loading && !items.length}}"
-    title="{{keyword||selectedCategory!=='全部'||selectedStockStatus?'没有找到产品':'产品列表为空'}}"
-    description="{{keyword||selectedCategory!=='全部'||selectedStockStatus?'请调整真实搜索或筛选条件':'当前仓库还没有产品'}}"
-  ></empty-state>
-
-  <view wx:else class="inv-list">
-    <view
-      wx:for="{{items}}"
-      wx:key="warehouseProductId"
-      class="inv-card"
-      data-warehouse-product-id="{{item.warehouseProductId}}"
-      bindtap="onCardTap"
-    >
-      <view class="inv-card-left">
+      <view class="inv-stock-filters">
         <view
-          class="inv-card-cover {{item.stockStatus==='out'?'inv-card-cover--out':''}} {{item.stockStatus==='low'?'inv-card-cover--low':''}}"
-          style="background:{{item.cover.background}}"
+          wx:for="{{stockFilters}}"
+          wx:key="value"
+          class="inv-stock-filter {{selectedStockStatus===item.value?'inv-stock-filter--active':''}}"
+          data-status="{{item.value}}"
+          catchtap="onStockStatusTap"
         >
-          <image wx:if="{{item.cover.type==='image' && item.cover.imageAvailable && item.cover.imageUrl && !item.cover.imageFailed}}" class="inv-card-cover-image" src="{{item.cover.imageUrl}}" mode="aspectFill" data-warehouse-product-id="{{item.warehouseProductId}}" binderror="onCoverImageError"></image>
-          <text wx:elif="{{item.cover.type==='emoji' && item.cover.emoji}}" class="inv-card-cover-emoji">{{item.cover.emoji}}</text>
-          <text wx:elif="{{item.cover.type==='text' && item.cover.text}}" class="inv-card-cover-text">{{item.cover.text}}</text>
-          <text wx:else class="inv-card-cover-text">{{item.cover.fallback}}</text>
+          <text>{{item.label}}</text>
+          <view class="inv-stock-filter-line"></view>
         </view>
-        <view class="inv-card-info">
-          <text class="inv-card-name">{{item.name}}</text>
-          <view class="inv-card-meta">
-            <text class="inv-card-code">{{item.productCode||'无编号'}}</text>
+      </view>
+
+      <scroll-view class="inv-categories" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="inv-categories-track">
+          <view
+            wx:for="{{categories}}"
+            wx:key="*this"
+            class="inv-cat-chip {{selectedCategory===item?'inv-cat-chip--active':''}}"
+            data-category="{{item}}"
+            catchtap="onCategoryTap"
+          >{{item}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="inv-list-heading">
+        <view>
+          <text class="inv-list-title">商品库存</text>
+          <text class="inv-list-warehouse">{{warehouseName}}</text>
+        </view>
+        <view class="inv-list-actions">
+          <text wx:if="{{initialized && !loading}}" class="inv-list-count">当前显示 {{items.length}} 种</text>
+          <view class="inv-alert-entry" data-alert-type="{{selectedStockStatus==='out'?'out':'low'}}" catchtap="onAlertSummaryTap">库存预警</view>
+        </view>
+      </view>
+
+      <app-loading wx:if="{{loading || refreshing}}" text="正在加载库存"></app-loading>
+
+      <error-state
+        wx:elif="{{error && !items.length}}"
+        title="库存加载失败"
+        message="{{error}}"
+        bind:retry="handleRetry"
+      ></error-state>
+
+      <empty-state
+        wx:elif="{{initialized && !loading && !items.length}}"
+        title="{{keyword||selectedCategory!=='全部'||selectedStockStatus?'没有找到产品':'产品列表为空'}}"
+        description="{{keyword||selectedCategory!=='全部'||selectedStockStatus?'请调整搜索或筛选条件':'当前仓库还没有产品'}}"
+      ></empty-state>
+
+      <view wx:else class="inv-list">
+        <view
+          wx:for="{{items}}"
+          wx:key="warehouseProductId"
+          class="inv-card"
+          data-warehouse-product-id="{{item.warehouseProductId}}"
+          bindtap="onCardTap"
+        >
+          <view
+            class="inv-card-cover {{item.stockStatus==='out'?'inv-card-cover--out':''}} {{item.stockStatus==='low'?'inv-card-cover--low':''}}"
+            style="background:{{item.cover.background}}"
+          >
+            <image wx:if="{{item.cover.type==='image' && item.cover.imageAvailable && item.cover.imageUrl && !item.cover.imageFailed}}" class="inv-card-cover-image" src="{{item.cover.imageUrl}}" mode="aspectFill" data-warehouse-product-id="{{item.warehouseProductId}}" binderror="onCoverImageError"></image>
+            <text wx:elif="{{item.cover.type==='emoji' && item.cover.emoji}}" class="inv-card-cover-emoji">{{item.cover.emoji}}</text>
+            <text wx:elif="{{item.cover.type==='text' && item.cover.text}}" class="inv-card-cover-text">{{item.cover.text}}</text>
+            <text wx:else class="inv-card-cover-text">{{item.cover.fallback}}</text>
+          </view>
+
+          <view class="inv-card-info">
+            <text class="inv-card-name">{{item.name}}</text>
+            <view class="inv-card-meta-line">
+              <text class="inv-card-code">{{item.productCode||'无编码'}}</text>
+              <text class="inv-card-meta-dot">·</text>
+              <text class="inv-card-spec">{{item.specification||item.brand||'暂无型号'}}</text>
+            </view>
             <view class="inv-card-category-tag">{{item.category}}</view>
           </view>
-          <text wx:if="{{item.brand||item.specification}}" class="inv-card-extra">{{item.brand||item.specification}}</text>
+
+          <view class="inv-card-right">
+            <view class="inv-card-stock">
+              <text class="inv-card-stock-value {{item.stockStatus==='out'?'inv-card-stock-value--out':''}} {{item.stockStatus==='low'?'inv-card-stock-value--low':''}}">{{item.stockText}}</text>
+              <text class="inv-card-stock-unit">{{item.unit}}</text>
+            </view>
+            <view wx:if="{{item.stockStatus==='out'}}" class="inv-status-tag inv-status-tag--out">缺货</view>
+            <view wx:elif="{{item.stockStatus==='low'}}" class="inv-status-tag inv-status-tag--low">低库存</view>
+            <view wx:elif="{{item.stockStatus==='normal'}}" class="inv-status-tag inv-status-tag--normal">正常</view>
+            <view wx:else class="inv-status-tag inv-status-tag--unknown">未知</view>
+            <view class="inv-card-more" data-warehouse-product-id="{{item.warehouseProductId}}" catchtap="onCardMenu" aria-role="button" aria-label="商品操作">
+              <view class="inv-card-more-dot"></view>
+              <view class="inv-card-more-dot"></view>
+              <view class="inv-card-more-dot"></view>
+            </view>
+          </view>
         </view>
+
+        <view wx:if="{{loadingMore}}" class="inv-list-footer">正在加载更多...</view>
+        <view wx:elif="{{error}}" class="inv-list-footer inv-list-footer--error" catchtap="handleRetry">{{error}}，点击重试</view>
+        <view wx:elif="{{items.length && !hasMore}}" class="inv-list-footer">已加载当前条件下的全部产品</view>
       </view>
-      <view class="inv-card-right">
-        <view class="inv-card-stock">
-          <text class="inv-card-stock-value {{item.stockStatus==='out'?'text--danger':''}} {{item.stockStatus==='low'?'text--warning':''}}">{{item.stockText}}</text>
-          <text class="inv-card-stock-unit">{{item.unit}}</text>
-        </view>
-        <view class="inv-card-status">
-          <view wx:if="{{item.stockStatus==='out'}}" class="inv-status-tag inv-status-tag--out">缺货</view>
-          <view wx:elif="{{item.stockStatus==='low'}}" class="inv-status-tag inv-status-tag--low">低库存</view>
-          <view wx:elif="{{item.stockStatus==='normal'}}" class="inv-status-tag inv-status-tag--normal">正常</view>
-          <view wx:else class="inv-status-tag inv-status-tag--unknown">状态未知</view>
-        </view>
-        <view
-          class="inv-card-more"
-          data-warehouse-product-id="{{item.warehouseProductId}}"
-          catchtap="onCardMenu"
-        >
-          <view class="inv-card-more-dot"></view>
-          <view class="inv-card-more-dot"></view>
-          <view class="inv-card-more-dot"></view>
-        </view>
-      </view>
+    </block>
+  </view>
+
+  <block wx:if="{{canCreateProduct}}">
+    <view wx:if="{{hasTeam}}" class="inv-fab" catchtap="onAddTap" aria-role="button" aria-label="新增产品">
+      <view class="inv-fab-arrow inv-fab-arrow--top"></view>
+      <view class="inv-fab-arrow inv-fab-arrow--bottom"></view>
+      <view class="inv-fab-core"><text class="inv-fab-plus">+</text></view>
     </view>
-
-    <view wx:if="{{loadingMore}}" class="inv-list-footer">正在加载更多…</view>
-    <view wx:elif="{{error}}" class="inv-list-footer inv-list-footer--error" catchtap="handleRetry">{{error}}，点击重试</view>
-    <view wx:elif="{{items.length && !hasMore}}" class="inv-list-footer">已加载当前条件下的全部产品</view>
-  </view>
-
-  <view wx:if="{{canCreateProduct}}" class="inv-fab" catchtap="onAddTap">
-    <text class="inv-fab-icon">＋</text>
-  </view>
+  </block>
 </view>
