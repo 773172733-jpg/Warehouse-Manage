@@ -215,7 +215,7 @@ function testReleaseHygiene() {
     ['merge-base', '--is-ancestor', 'wip/2c7b-ui-20260719', 'HEAD'],
     { cwd: root }
   ).status === 0;
-  check(!wipIsAncestor, '正式 main 不得把冻结 WIP 提交并入历史');
+  check(wipIsAncestor, '最终上线 main 必须归档冻结 WIP 历史');
 }
 
 testFormalConfiguration();
