@@ -41,6 +41,8 @@ function trackedFiles() {
 function testFormalConfiguration() {
   const project = readJson('project.config.json');
   const envSource = read('miniprogram/config/env.js');
+  const forbiddenAppId = 'wx662868' + '060656c41a';
+  const forbiddenEnvironment = 'cloud1-d4g6' + 'xf04d9d84b08a';
   const trackedText = trackedFiles()
     .filter((file) => /\.(js|json|md|wxml|wxss|txt|yml|yaml)$/.test(file))
     .map(read)
@@ -51,8 +53,8 @@ function testFormalConfiguration() {
     /WAREHOUSE_CLOUD_ENV:\s*'cloud1-d8gm59cz2be4e7c23'/.test(envSource),
     '正式 CloudBase 环境必须正确'
   );
-  check(!trackedText.includes('wx662868060656c41a'), '不得混入禁止 AppID');
-  check(!trackedText.includes('cloud1-d4g6xf04d9d84b08a'), '不得混入禁止 CloudBase 环境');
+  check(!trackedText.includes(forbiddenAppId), '不得混入禁止 AppID');
+  check(!trackedText.includes(forbiddenEnvironment), '不得混入禁止 CloudBase 环境');
   check(!/eventTree/i.test(read('project.config.json')), '不得混入事件树配置');
 }
 
