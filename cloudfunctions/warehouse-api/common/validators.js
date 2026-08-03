@@ -176,6 +176,30 @@ function validateLeaveInput(data) {
   return { requestKey: validateRequestKey(source.requestKey) };
 }
 
+function validateJoinCancelInput(data) {
+  const source = data && typeof data === 'object' ? data : {};
+  rejectUnknownFields(source, ['targetTeamId', 'requestKey']);
+  rejectFields(source, FORBIDDEN_IDENTITY_FIELDS.concat(['role', 'status', 'owner']));
+  const targetTeamId = normalizeText(source.targetTeamId);
+  if (!TEAM_ID_PATTERN.test(targetTeamId)) {
+    throw new ApiError(ERROR_CODES.INVALID_INPUT, 'Invalid target team id.');
+  }
+  return {
+    targetTeamId,
+    requestKey: validateRequestKey(source.requestKey)
+  };
+}
+
+function validateTeamDisbandInput(data) {
+  const source = data && typeof data === 'object' ? data : {};
+  rejectUnknownFields(source, ['confirmTeamName', 'requestKey']);
+  rejectFields(source, FORBIDDEN_IDENTITY_FIELDS.concat(['role', 'status', 'owner']));
+  return {
+    confirmTeamName: normalizeText(source.confirmTeamName),
+    requestKey: validateRequestKey(source.requestKey)
+  };
+}
+
 function validateTeamMineListInput(data) {
   const source = data && typeof data === 'object' ? data : {};
   rejectUnknownFields(source, ['cursor', 'limit', 'statuses']);
@@ -291,6 +315,8 @@ module.exports = {
   validateMemberRoleInput,
   validateMemberRemoveInput,
   validateLeaveInput,
+  validateJoinCancelInput,
+  validateTeamDisbandInput,
   validateMemberProfileUpdateInput,
   validateMemberAdminNoteInput,
   validateTeamDisplayNameInput,

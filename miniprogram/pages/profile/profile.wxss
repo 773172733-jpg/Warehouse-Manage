@@ -407,6 +407,18 @@
   border-bottom: 0;
 }
 
+.danger-action {
+  height: 78rpx;
+  margin: 20rpx 0 0;
+  border: 1rpx solid #F0C0BD;
+  border-radius: 14rpx;
+  background: #FFF7F7;
+  color: #D94A45;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 78rpx;
+}
+
 .sheet-mask {
   position: fixed;
   z-index: 200;

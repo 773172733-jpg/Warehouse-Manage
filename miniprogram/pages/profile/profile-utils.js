@@ -28,6 +28,7 @@ function getPermissionFlags(role, hasTeam) {
   return {
     canManageTeam: inTeam && (normalizedRole === 'owner' || normalizedRole === 'admin'),
     canEditTeamName: inTeam && normalizedRole === 'owner',
+    canDisbandTeam: inTeam && normalizedRole === 'owner',
     canViewRecycleBin: inTeam && (normalizedRole === 'owner' || normalizedRole === 'admin'),
     canViewCatalogRecycleBin: inTeam && normalizedRole === 'owner',
     canOpenTeam: inTeam,

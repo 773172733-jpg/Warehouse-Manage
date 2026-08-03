@@ -95,7 +95,8 @@ async function getCurrentTeamState(db, user) {
   }
 }
 
-async function findDeterministicActiveState(db, user) {
+async function findDeterministicActiveState(db, user, options = {}) {
+  const excludeTeamId = options.excludeTeamId || '';
   let afterId = '';
   while (true) {
     const where = { userId: user._id, status: 'active' };
@@ -109,6 +110,9 @@ async function findDeterministicActiveState(db, user) {
       .get();
     const memberships = result.data || [];
     for (const membership of memberships) {
+      if (membership.teamId === excludeTeamId) {
+        continue;
+      }
       const state = await resolveMembershipContext(db, user, membership);
       if (state) {
         return state;

@@ -28,11 +28,20 @@
         <view class="team-title-line">
           <text class="team-name">{{item.teamName}}</text>
           <text wx:if="{{item.isCurrent}}" class="current-badge">当前</text>
-          <text wx:elif="{{item.membershipStatus === 'pending'}}" class="pending-badge">待审核</text>
+          <text wx:elif="{{item.membershipStatus === 'pending'}}" class="pending-badge">等待审核</text>
         </view>
         <text class="team-meta">{{item.roleLabel}} · {{item.warehouseName}} · {{item.statusLabel}}</text>
       </view>
-      <text class="team-action">{{switchingTeamId === item.teamId ? '切换中' : (item.canSwitch ? (item.isCurrent ? '使用中' : '切换') : '不可切换')}}</text>
+      <button
+        wx:if="{{item.canCancelJoin}}"
+        class="team-cancel"
+        size="mini"
+        data-team-id="{{item.teamId}}"
+        loading="{{cancellingTeamId === item.teamId}}"
+        disabled="{{!!cancellingTeamId || !!switchingTeamId}}"
+        catchtap="handleCancelJoin"
+      >取消申请</button>
+      <text wx:else class="team-action">{{switchingTeamId === item.teamId ? '切换中' : (item.canSwitch ? (item.isCurrent ? '使用中' : '切换') : '不可切换')}}</text>
     </view>
     <button wx:if="{{nextCursor}}" class="more-button" loading="{{loadingMore}}" disabled="{{loadingMore}}" bindtap="loadMore">加载更多</button>
   </view>

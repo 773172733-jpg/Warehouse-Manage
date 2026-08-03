@@ -8,6 +8,8 @@ const {
   validateMemberRoleInput,
   validateMemberRemoveInput,
   validateLeaveInput,
+  validateJoinCancelInput,
+  validateTeamDisbandInput,
   validateMemberProfileUpdateInput,
   validateMemberAdminNoteInput
 } = require('../../common/validators.js');
@@ -18,7 +20,8 @@ const {
   canRemoveMember
 } = require('../../common/member-utils.js');
 const { getRemainingUses } = require('../../common/invite-utils.js');
-const { presentMember, presentMemberOperation } = require('../../common/presenters.js');
+const { buildBootstrapResponse, presentMember, presentMemberOperation } = require('../../common/presenters.js');
+const { getCurrentTeamState, findDeterministicActiveState } = require('../user/user-service.js');
 
 async function requireOwnerInTransaction(transaction, user, teamId) {
   const lockedUser = await getDocument(transaction, COLLECTIONS.USERS, user._id);
@@ -427,12 +430,22 @@ async function findCompletedLeave(db, userId, requestKey) {
   return (result.data || []).find((item) => item.leaveRequestKey === requestKey) || null;
 }
 
+async function selectReplacementState(source, user, excludedTeamId) {
+  return findDeterministicActiveState(source, user, { excludeTeamId: excludedTeamId });
+}
+
+async function buildUpdatedBootstrap(db, userId) {
+  const updatedUser = await getDocument(db, COLLECTIONS.USERS, userId);
+  const state = await getCurrentTeamState(db, updatedUser);
+  return buildBootstrapResponse(state);
+}
+
 async function leaveTeam(db, user, rawInput) {
   const input = validateLeaveInput(rawInput);
   try {
     const completed = await findCompletedLeave(db, user._id, input.requestKey);
     if (completed) {
-      return { left: true, teamId: completed.teamId };
+      return buildUpdatedBootstrap(db, user._id);
     }
     const access = await requireCurrentTeamAccess(db, user);
     if (!canLeaveTeam(access.membership.role)) {
@@ -455,27 +468,153 @@ async function leaveTeam(db, user, rawInput) {
         throw new ApiError(ERROR_CODES.OWNER_CANNOT_LEAVE, '团队所有者不能退出团队。');
       }
       const now = db.serverDate();
+      const nextState = await selectReplacementState(transaction, lockedUser, access.team._id);
+      const nextTeamId = nextState.team ? nextState.team._id : '';
+      const nextWarehouseId = nextState.warehouse ? nextState.warehouse._id : '';
       await transaction.collection(COLLECTIONS.TEAM_MEMBERS).doc(membership._id).update({
         data: {
           status: 'removed',
           removedAt: now,
-          removalReason: 'left',
+          removalReason: 'member_left',
           leaveRequestKey: input.requestKey,
           updatedAt: now
         }
       });
       if (lockedUser && lockedUser.currentTeamId === access.team._id) {
         await transaction.collection(COLLECTIONS.USERS).doc(user._id).update({
-          data: { currentTeamId: '', currentWarehouseId: '', updatedAt: now }
+          data: { currentTeamId: nextTeamId, currentWarehouseId: nextWarehouseId, updatedAt: now }
         });
       }
     }, 5);
-    return { left: true, teamId: access.team._id };
+    return buildUpdatedBootstrap(db, user._id);
   } catch (error) {
     if (isApiError(error)) {
       throw error;
     }
     throw new ApiError(ERROR_CODES.DATABASE_ERROR, '退出团队失败，请稍后重试。');
+  }
+}
+
+async function cancelJoinApplication(db, user, rawInput) {
+  const input = validateJoinCancelInput(rawInput);
+  const membershipId = createMembershipId(input.targetTeamId, user._id);
+  try {
+    await db.runTransaction(async (transaction) => {
+      const lockedUser = await getDocument(transaction, COLLECTIONS.USERS, user._id);
+      if (!lockedUser || lockedUser.status !== 'active') {
+        throw new ApiError(ERROR_CODES.USER_DISABLED, 'Current user is unavailable.');
+      }
+      const membership = await getDocument(transaction, COLLECTIONS.TEAM_MEMBERS, membershipId);
+      if (!membership || membership.userId !== user._id || membership.teamId !== input.targetTeamId) {
+        throw new ApiError(ERROR_CODES.MEMBER_NOT_FOUND, 'Join request not found.');
+      }
+      if (membership.joinCancelRequestKey === input.requestKey &&
+          membership.status === 'removed' && membership.removalReason === 'join_cancelled') {
+        return;
+      }
+      if (membership.status !== 'pending') {
+        throw new ApiError(ERROR_CODES.MEMBERSHIP_NOT_PENDING, 'Only pending join requests can be cancelled.');
+      }
+      const now = db.serverDate();
+      await transaction.collection(COLLECTIONS.TEAM_MEMBERS).doc(membership._id).update({
+        data: {
+          status: 'removed',
+          removedAt: now,
+          removalReason: 'join_cancelled',
+          joinCancelRequestKey: input.requestKey,
+          updatedAt: now
+        }
+      });
+    }, 5);
+    return { cancelled: true, teamId: input.targetTeamId };
+  } catch (error) {
+    if (isApiError(error)) {
+      throw error;
+    }
+    throw new ApiError(ERROR_CODES.DATABASE_ERROR, 'Cancel join request failed.');
+  }
+}
+
+async function findCompletedDisband(db, userId, requestKey) {
+  const result = await db.collection(COLLECTIONS.TEAMS)
+    .where({ ownerId: userId, status: 'deleted' })
+    .limit(100)
+    .get();
+  return (result.data || []).find((item) => item.disbandRequestKey === requestKey) || null;
+}
+
+async function disbandTeam(db, user, rawInput) {
+  const input = validateTeamDisbandInput(rawInput);
+  try {
+    const completed = await findCompletedDisband(db, user._id, input.requestKey);
+    if (completed) {
+      return buildUpdatedBootstrap(db, user._id);
+    }
+    const access = await requireCurrentTeamAccess(db, user);
+    requireRole(access.membership, 'owner');
+    await db.runTransaction(async (transaction) => {
+      const lockedUser = await getDocument(transaction, COLLECTIONS.USERS, user._id);
+      const team = await getDocument(transaction, COLLECTIONS.TEAMS, access.team._id);
+      const warehouse = team && team.defaultWarehouseId
+        ? await getDocument(transaction, COLLECTIONS.WAREHOUSES, team.defaultWarehouseId)
+        : null;
+      const membership = await getDocument(
+        transaction,
+        COLLECTIONS.TEAM_MEMBERS,
+        createMembershipId(access.team._id, user._id)
+      );
+      if (!lockedUser || lockedUser.status !== 'active') {
+        throw new ApiError(ERROR_CODES.USER_DISABLED, 'Current user is unavailable.');
+      }
+      if (!team || team.status !== 'active') {
+        throw new ApiError(ERROR_CODES.TEAM_NOT_ACTIVE, 'Current team is unavailable.');
+      }
+      if (!warehouse || warehouse.teamId !== team._id || warehouse.status !== 'active') {
+        throw new ApiError(ERROR_CODES.WAREHOUSE_NOT_ACTIVE, 'Default warehouse is unavailable.');
+      }
+      requireRole(membership, 'owner');
+      if (team.ownerId !== lockedUser._id) {
+        throw new ApiError(ERROR_CODES.FORBIDDEN, 'Only the current team owner can disband the team.');
+      }
+      if (team.name !== input.confirmTeamName) {
+        throw new ApiError(ERROR_CODES.INVALID_INPUT, 'Team name confirmation does not match.');
+      }
+      const now = db.serverDate();
+      const nextState = await selectReplacementState(transaction, lockedUser, team._id);
+      await transaction.collection(COLLECTIONS.TEAMS).doc(team._id).update({
+        data: {
+          status: 'deleted',
+          deletedAt: now,
+          deletedBy: lockedUser._id,
+          disbandRequestKey: input.requestKey,
+          updatedAt: now
+        }
+      });
+      await transaction.collection(COLLECTIONS.WAREHOUSES).doc(warehouse._id).update({
+        data: {
+          status: 'deleted',
+          deletedAt: now,
+          deletedBy: lockedUser._id,
+          disbandRequestKey: input.requestKey,
+          updatedAt: now
+        }
+      });
+      if (lockedUser.currentTeamId === team._id) {
+        await transaction.collection(COLLECTIONS.USERS).doc(lockedUser._id).update({
+          data: {
+            currentTeamId: nextState.team ? nextState.team._id : '',
+            currentWarehouseId: nextState.warehouse ? nextState.warehouse._id : '',
+            updatedAt: now
+          }
+        });
+      }
+    }, 5);
+    return buildUpdatedBootstrap(db, user._id);
+  } catch (error) {
+    if (isApiError(error)) {
+      throw error;
+    }
+    throw new ApiError(ERROR_CODES.DATABASE_ERROR, 'Disband team failed.');
   }
 }
 
@@ -489,5 +628,8 @@ module.exports = {
   updateMemberRole,
   removeMember,
   findCompletedLeave,
-  leaveTeam
+  leaveTeam,
+  cancelJoinApplication,
+  findCompletedDisband,
+  disbandTeam
 };

@@ -107,7 +107,19 @@ function buildLeavePayload(input = {}) {
 }
 
 function leaveTeam(input) {
-  return cloudService.callApi('team.leave', buildLeavePayload(input));
+  return cloudService.callApi('team.leave', buildLeavePayload(input))
+    .then(normalizeRequiredBootstrapResult);
+}
+
+function buildJoinCancelPayload(input = {}) {
+  return {
+    targetTeamId: input.targetTeamId,
+    requestKey: input.requestKey
+  };
+}
+
+function cancelJoin(input) {
+  return cloudService.callApi('team.join.cancel', buildJoinCancelPayload(input));
 }
 
 function listOwnTeams(input = {}) {
@@ -165,6 +177,19 @@ function updateDisplayName(input) {
   return cloudService.callApi('team.displayName.update', buildDisplayNamePayload(input));
 }
 
+function buildDisbandPayload(input = {}) {
+  return {
+    confirmTeamName: input.confirmTeamName,
+    requestKey: input.requestKey
+  };
+}
+
+function disbandTeam(input) {
+  return cloudService.callApi('team.disband', buildDisbandPayload(input), {
+    loadingTitle: '正在解散'
+  }).then(normalizeRequiredBootstrapResult);
+}
+
 module.exports = {
   createTeam,
   getCurrentTeam,
@@ -186,10 +211,14 @@ module.exports = {
   removeMember,
   buildLeavePayload,
   leaveTeam,
+  buildJoinCancelPayload,
+  cancelJoin,
   buildSelfProfilePayload,
   updateSelfProfile,
   buildAdminNotePayload,
   updateAdminNote,
   buildDisplayNamePayload,
-  updateDisplayName
+  updateDisplayName,
+  buildDisbandPayload,
+  disbandTeam
 };

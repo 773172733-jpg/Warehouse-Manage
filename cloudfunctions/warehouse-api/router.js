@@ -17,6 +17,8 @@ const teamMemberProfileUpdate = require('./modules/team/member-profile-update.js
 const teamMemberAdminNoteUpdate = require('./modules/team/member-admin-note-update.js');
 const teamDisplayNameUpdate = require('./modules/team/display-name-update.js');
 const teamLeave = require('./modules/team/leave.js');
+const teamJoinCancel = require('./modules/team/join-cancel.js');
+const teamDisband = require('./modules/team/disband.js');
 const productCreate = require('./modules/product/create.js');
 const productList = require('./modules/product/list.js');
 const productSearchRebuild = require('./modules/product/search-rebuild.js');
@@ -58,6 +60,8 @@ const ACTION_HANDLERS = {
   'team.member.adminNote.update': teamMemberAdminNoteUpdate,
   'team.displayName.update': teamDisplayNameUpdate,
   'team.leave': teamLeave,
+  'team.join.cancel': teamJoinCancel,
+  'team.disband': teamDisband,
   'product.create': productCreate,
   'product.list': productList,
   'product.search.rebuild': productSearchRebuild,
