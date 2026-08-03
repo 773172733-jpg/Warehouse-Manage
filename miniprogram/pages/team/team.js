@@ -16,6 +16,7 @@ Page({
       warehouseName: '',
       roleLabel: ''
     },
+    teamInitial: '仓',
     currentRole: '',
     permission: utils.getPagePermissionFlags(''),
     stats: { all: 0, owner: 0, admin: 0, viewer: 0, pending: 0 },
@@ -36,7 +37,8 @@ Page({
     noteEditorOpen: false,
     draftAdminNote: '',
     noteSaving: false,
-    leaving: false
+    leaving: false,
+    disbanding: false
   },
 
   onLoad() {
@@ -49,6 +51,7 @@ Page({
     this.memberRoleIntent = null;
     this.memberRemoveIntent = null;
     this.leaveIntent = null;
+    this.disbandIntent = null;
     this.teamContextVersion = teamContext.capture(getApp().globalData);
     this.setData({ noteEditorOpen: false, noteSaving: false });
   },
@@ -73,6 +76,7 @@ Page({
     this.memberRoleIntent = null;
     this.memberRemoveIntent = null;
     this.leaveIntent = null;
+    this.disbandIntent = null;
   },
 
   onPullDownRefresh() {
@@ -108,12 +112,14 @@ Page({
 
         const currentRole = result.membership.role;
         const permission = utils.getPagePermissionFlags(currentRole);
+        const teamName = result.team.name || '未命名团队';
         this.setData({
           currentRole,
           permission,
           inviteLoading: permission.canManageInvites,
+          teamInitial: utils.getTeamInitial(teamName),
           team: {
-            name: result.team.name || '未命名团队',
+            name: teamName,
             warehouseName: result.warehouse ? result.warehouse.name : '默认仓库',
             roleLabel: utils.formatRole(currentRole).label
           }
@@ -538,6 +544,91 @@ Page({
       });
   },
 
+  handleDisbandTeam() {
+    if (!this.data.permission.canDisbandTeam || this.data.disbanding) {
+      return;
+    }
+    wx.showModal({
+      title: '解散当前团队',
+      content: `确定解散“${this.data.team.name}”吗？\n\n解散后，所有成员都将无法继续访问该仓库。\n商品和库存历史会被封存，无法继续操作。\n该操作当前无法由用户自行恢复。`,
+      confirmText: '继续解散',
+      confirmColor: '#E21D2B',
+      success: (result) => {
+        if (result.confirm) {
+          this.promptDisbandName();
+        }
+      }
+    });
+  },
+
+  promptDisbandName() {
+    wx.showModal({
+      title: '确认解散',
+      content: '请输入完整团队名称以确认解散',
+      editable: true,
+      placeholderText: this.data.team.name,
+      confirmText: '确认解散',
+      confirmColor: '#E21D2B',
+      success: (result) => {
+        const input = result.content || '';
+        if (!result.confirm) {
+          return;
+        }
+        if (input !== this.data.team.name) {
+          wx.showToast({ title: '团队名称不一致', icon: 'none' });
+          return;
+        }
+        this.executeDisbandTeam(input);
+      }
+    });
+  },
+
+  executeDisbandTeam(confirmTeamName) {
+    if (this.data.disbanding || !this.data.permission.canDisbandTeam) {
+      return;
+    }
+    this.disbandIntent = utils.ensureActionIntent(
+      `disband:${confirmTeamName}`,
+      this.disbandIntent,
+      'team-disband'
+    );
+    this.setData({ disbanding: true });
+
+    return teamService.disbandTeam({
+      confirmTeamName,
+      requestKey: this.disbandIntent.requestKey
+    })
+      .then((result) => {
+        if (!this.isActive) {
+          return;
+        }
+        this.disbandIntent = null;
+        getApp().applyBootstrapResult(result);
+        wx.showToast({ title: '团队已解散', icon: 'success' });
+        return this.refreshPage({ forceBootstrap: true });
+      })
+      .catch((error) => {
+        if (!this.isActive) {
+          return;
+        }
+        if (!utils.shouldReuseMembershipRequestKey(error)) {
+          this.disbandIntent = null;
+        }
+        wx.showToast({
+          title: error && error.message ? error.message : '解散团队失败，请重试',
+          icon: 'none'
+        });
+        if (utils.shouldRefreshAfterMembershipActionError(error)) {
+          return this.refreshPage({ forceBootstrap: true });
+        }
+      })
+      .finally(() => {
+        if (this.isActive) {
+          this.setData({ disbanding: false });
+        }
+      });
+  },
+
   reconcileLeaveState() {
     return getApp().bootstrap({ forceRefresh: true })
       .then((result) => {
@@ -569,6 +660,7 @@ Page({
     this.memberRoleIntent = null;
     this.memberRemoveIntent = null;
     this.leaveIntent = null;
+    this.disbandIntent = null;
     this.dismissMemberSheet();
     return app.bootstrap({ forceRefresh: true })
       .catch(() => null)

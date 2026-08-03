@@ -1,7 +1,7 @@
 .setup-page {
   min-height: 100vh;
   padding: 64rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
-  background: #F7F8F7;
+  background: #F7F7F7;
   box-sizing: border-box;
 }
 
@@ -17,21 +17,21 @@
 }
 
 .setup-title {
-  color: #171917;
+  color: #171717;
   font-size: 48rpx;
   font-weight: 700;
 }
 
 .setup-subtitle {
   margin-top: 14rpx;
-  color: #747A76;
+  color: #767676;
   font-size: 26rpx;
   line-height: 1.5;
 }
 
 .setup-form {
   padding: 30rpx 28rpx;
-  border: 1rpx solid #E7EBE8;
+  border: 1rpx solid #E8E8E8;
   border-radius: 16rpx;
   background: #FFFFFF;
 }
@@ -42,7 +42,7 @@
 
 .field-label {
   margin-bottom: 12rpx;
-  color: #171917;
+  color: #171717;
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -50,10 +50,10 @@
 .field-input {
   height: 88rpx;
   padding: 0 22rpx;
-  border: 1rpx solid #DDE3DF;
+  border: 1rpx solid #E1E1E1;
   border-radius: 12rpx;
-  background: #FAFBFA;
-  color: #171917;
+  background: #FAFAFA;
+  color: #171717;
   font-size: 28rpx;
   box-sizing: border-box;
 }
@@ -68,10 +68,10 @@
 .access-retry-button {
   height: 72rpx;
   margin-top: 20rpx;
-  border: 1rpx solid #078B4B;
+  border: 1rpx solid #E21D2B;
   border-radius: 12rpx;
   background: #FFFFFF;
-  color: #078B4B;
+  color: #E21D2B;
   font-size: 25rpx;
   line-height: 70rpx;
 }
@@ -87,7 +87,7 @@
   height: 92rpx;
   margin-top: 32rpx;
   border-radius: 14rpx;
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
@@ -99,7 +99,7 @@
 }
 
 .create-button[disabled] {
-  background: #8BBE9F;
+  background: #E8A3A9;
   color: #FFFFFF;
 }
 
@@ -114,10 +114,10 @@
 }
 
 .join-label {
-  color: #747A76;
+  color: #767676;
 }
 
 .join-action {
-  color: #078B4B;
+  color: #E21D2B;
   font-weight: 600;
 }

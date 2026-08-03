@@ -13,7 +13,7 @@ const { requireCurrentTeamAccess } = require('../cloudfunctions/warehouse-api/co
 const { applyToJoin } = require('../cloudfunctions/warehouse-api/modules/team/invite-service.js');
 const teamContext = require('../miniprogram/utils/team-context.js');
 const clientTeamService = require('../miniprogram/services/team-service.js');
-const profileUtils = require('../miniprogram/pages/profile/profile-utils.js');
+const teamPageUtils = require('../miniprogram/pages/team/team-utils.js');
 
 const IDS = {
   owner: 'user_owner_2c7b2',
@@ -354,9 +354,9 @@ function testClientAndStaticRules() {
   }), { confirmTeamName: 'Team A', requestKey: 'disband_client' });
   checks += 1;
   check(clientTeamService.leaveTeam.toString().includes('normalizeRequiredBootstrapResult'), 'client leave normalizes bootstrap');
-  check(profileUtils.getPermissionFlags('owner', true).canDisbandTeam === true, 'owner sees disband permission');
-  check(profileUtils.getPermissionFlags('admin', true).canDisbandTeam !== true, 'admin cannot see disband permission');
-  check(profileUtils.getPermissionFlags('viewer', true).canDisbandTeam !== true, 'viewer cannot see disband permission');
+  check(teamPageUtils.getPagePermissionFlags('owner').canDisbandTeam === true, 'owner sees disband permission on team page');
+  check(teamPageUtils.getPagePermissionFlags('admin').canDisbandTeam !== true, 'admin cannot see disband permission');
+  check(teamPageUtils.getPagePermissionFlags('viewer').canDisbandTeam !== true, 'viewer cannot see disband permission');
 
   const globalData = {
     currentMembership: { role: 'owner' },

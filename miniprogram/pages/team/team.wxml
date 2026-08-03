@@ -19,7 +19,7 @@
           <text class="team-count">{{stats.all}} 位已加入成员</text>
         </view>
       </view>
-      <view class="team-avatar">轻</view>
+      <view class="team-avatar">{{teamInitial}}</view>
     </view>
 
     <view wx:if="{{permission.canSeeReadonlyNotice}}" class="readonly-note">
@@ -223,6 +223,13 @@
           bindtap="handleLeaveTeam"
         >{{leaving ? '正在退出' : '退出团队'}}</button>
       </view>
+      <button
+        wx:if="{{permission.canDisbandTeam}}"
+        class="danger-filled-button"
+        loading="{{disbanding}}"
+        disabled="{{disbanding}}"
+        bindtap="handleDisbandTeam"
+      >{{disbanding ? '正在解散' : '解散当前团队'}}</button>
     </view>
   </view>
 

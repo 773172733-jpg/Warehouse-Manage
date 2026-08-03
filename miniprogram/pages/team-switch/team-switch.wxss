@@ -1,24 +1,24 @@
-.switch-page { min-height: 100vh; padding: 32rpx 28rpx 60rpx; background: #F4F7F4; box-sizing: border-box; }
+.switch-page { min-height: 100vh; padding: 32rpx 28rpx 60rpx; background: #F7F7F7; box-sizing: border-box; }
 .page-copy { padding: 8rpx 4rpx 24rpx; }
 .page-title, .page-subtitle, .team-name, .team-meta { display: block; }
-.page-title { color: #172019; font-size: 40rpx; font-weight: 800; }
-.page-subtitle { margin-top: 10rpx; color: #657068; font-size: 24rpx; }
+.page-title { color: #171717; font-size: 40rpx; font-weight: 800; }
+.page-subtitle { margin-top: 10rpx; color: #767676; font-size: 24rpx; }
 .actions { display: flex; gap: 16rpx; margin-bottom: 24rpx; }
-.action-button { flex: 1; height: 78rpx; border-radius: 14rpx; background: #087E47; color: #FFFFFF; font-size: 25rpx; line-height: 78rpx; }
-.action-button--secondary { border: 1rpx solid #BFD8C9; background: #FFFFFF; color: #087E47; }
+.action-button { flex: 1; height: 78rpx; border-radius: 14rpx; background: #E21D2B; color: #FFFFFF; font-size: 25rpx; line-height: 78rpx; }
+.action-button--secondary { border: 1rpx solid #E9BFC2; background: #FFFFFF; color: #E21D2B; }
 .team-list { display: flex; flex-direction: column; gap: 14rpx; }
-.team-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 24rpx; border: 1rpx solid #DFE7E1; border-radius: 16rpx; background: #FFFFFF; }
-.team-row--current { border-color: #83BA99; background: #EFF8F2; }
+.team-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 24rpx; border: 1rpx solid #E8E8E8; border-radius: 16rpx; background: #FFFFFF; }
+.team-row--current { border-color: #E9BFC2; background: #FFF6F6; }
 .team-row--disabled { opacity: .7; }
 .team-copy { min-width: 0; flex: 1; }
 .team-title-line { display: flex; align-items: center; gap: 10rpx; }
-.team-name { overflow: hidden; color: #172019; font-size: 29rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.team-name { overflow: hidden; color: #171717; font-size: 29rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .current-badge, .pending-badge { flex-shrink: 0; padding: 4rpx 10rpx; border-radius: 8rpx; font-size: 20rpx; }
-.current-badge { background: #087E47; color: #FFFFFF; }
+.current-badge { background: #E21D2B; color: #FFFFFF; }
 .pending-badge { background: #FFF0CF; color: #9B6500; }
-.team-meta { margin-top: 9rpx; color: #68716B; font-size: 22rpx; }
-.team-action { flex-shrink: 0; color: #087E47; font-size: 23rpx; font-weight: 700; }
+.team-meta { margin-top: 9rpx; color: #767676; font-size: 22rpx; }
+.team-action { flex-shrink: 0; color: #E21D2B; font-size: 23rpx; font-weight: 700; }
 .team-cancel { flex-shrink: 0; min-width: 150rpx; margin: 0; border: 1rpx solid #F0C0BD; background: #FFF7F7; color: #D94A45; font-size: 22rpx; line-height: 58rpx; }
-.state-text, .state-card { padding: 70rpx 24rpx; border-radius: 16rpx; background: #FFFFFF; color: #68716B; text-align: center; }
-.retry-button, .more-button { margin-top: 24rpx; color: #087E47; font-size: 24rpx; }
+.state-text, .state-card { padding: 70rpx 24rpx; border-radius: 16rpx; background: #FFFFFF; color: #767676; text-align: center; }
+.retry-button, .more-button { margin-top: 24rpx; color: #E21D2B; font-size: 24rpx; }
 .more-button { width: 100%; background: #FFFFFF; }

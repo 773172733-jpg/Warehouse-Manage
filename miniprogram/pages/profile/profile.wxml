@@ -40,7 +40,6 @@
     </view>
     <view wx:if="{{!hasTeam}}" class="empty-team-entry" data-action="joinTeam" catchtap="onQuickEntryTap">创建或加入团队</view>
     <view class="empty-team-entry" catchtap="openTeamSwitch">切换、创建或加入团队</view>
-    <button wx:if="{{permission.canDisbandTeam}}" class="danger-action" loading="{{disbanding}}" disabled="{{disbanding}}" bindtap="handleDisbandTeam">解散当前团队</button>
   </view>
 
   <view class="section-block">

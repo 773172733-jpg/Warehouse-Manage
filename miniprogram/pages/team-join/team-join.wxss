@@ -1,7 +1,7 @@
 .join-page {
   min-height: 100vh;
   padding: 56rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
-  background: #F7F8F7;
+  background: #F7F7F7;
   box-sizing: border-box;
 }
 
@@ -21,21 +21,21 @@
 }
 
 .page-title {
-  color: #171917;
+  color: #171717;
   font-size: 48rpx;
   font-weight: 700;
 }
 
 .page-subtitle {
   margin-top: 14rpx;
-  color: #747A76;
+  color: #767676;
   font-size: 26rpx;
   line-height: 1.5;
 }
 
 .input-card,
 .status-card {
-  border: 1rpx solid #E7EBE8;
+  border: 1rpx solid #E8E8E8;
   border-radius: 16rpx;
   background: #FFFFFF;
 }
@@ -46,7 +46,7 @@
 
 .field-label {
   margin-bottom: 12rpx;
-  color: #171917;
+  color: #171717;
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -56,9 +56,9 @@
   align-items: center;
   min-height: 92rpx;
   padding-left: 22rpx;
-  border: 1rpx solid #DDE3DF;
+  border: 1rpx solid #E1E1E1;
   border-radius: 12rpx;
-  background: #FAFBFA;
+  background: #FAFAFA;
   box-sizing: border-box;
 }
 
@@ -70,7 +70,7 @@
   flex: 1;
   min-width: 0;
   height: 90rpx;
-  color: #171917;
+  color: #171717;
   font-size: 32rpx;
   letter-spacing: 0;
 }
@@ -80,7 +80,7 @@
   height: 76rpx;
   padding: 0;
   background: transparent;
-  color: #747A76;
+  color: #767676;
   font-size: 40rpx;
   line-height: 76rpx;
 }
@@ -94,7 +94,7 @@
 .field-help,
 .status-note {
   margin-top: 16rpx;
-  color: #747A76;
+  color: #767676;
   font-size: 24rpx;
   line-height: 1.55;
 }
@@ -114,7 +114,7 @@
   height: 92rpx;
   margin-top: 32rpx;
   border-radius: 14rpx;
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
@@ -122,7 +122,7 @@
 }
 
 .primary-button[disabled] {
-  background: #8BBE9F;
+  background: #E8A3A9;
   color: #FFFFFF;
 }
 
@@ -130,7 +130,7 @@
   height: 80rpx;
   margin-top: 20rpx;
   background: transparent;
-  color: #078B4B;
+  color: #E21D2B;
   font-size: 26rpx;
   line-height: 80rpx;
 }
@@ -164,7 +164,7 @@
 
 .status-title {
   margin-top: 28rpx;
-  color: #171917;
+  color: #171717;
   font-size: 38rpx;
   font-weight: 700;
 }
@@ -172,7 +172,7 @@
 .status-description {
   max-width: 600rpx;
   margin-top: 14rpx;
-  color: #747A76;
+  color: #767676;
   font-size: 26rpx;
   line-height: 1.6;
 }
@@ -192,7 +192,7 @@
   gap: 24rpx;
   min-height: 84rpx;
   padding: 24rpx 0;
-  border-bottom: 1rpx solid #E7EBE8;
+  border-bottom: 1rpx solid #E8E8E8;
   box-sizing: border-box;
 }
 
@@ -202,13 +202,13 @@
 
 .detail-label {
   flex: none;
-  color: #747A76;
+  color: #767676;
   font-size: 25rpx;
 }
 
 .detail-value {
   min-width: 0;
-  color: #171917;
+  color: #171717;
   font-size: 25rpx;
   font-weight: 600;
   text-align: right;

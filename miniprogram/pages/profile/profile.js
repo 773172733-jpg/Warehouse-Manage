@@ -3,7 +3,6 @@ var ROUTES = require('../../constants/routes.js');
 var avatarCatalog = require('../../constants/member-avatars.js');
 var teamService = require('../../services/team-service.js');
 var teamContext = require('../../utils/team-context.js');
-var requestKey = require('../../utils/request-key.js');
 
 var MODAL_CONTENT = {
   help: {
@@ -69,8 +68,7 @@ Page({
     draftNickname: '',
     draftAvatarKey: '',
     profileSaving: false,
-    teamNameSaving: false,
-    disbanding: false
+    teamNameSaving: false
   },
 
   onLoad: function () {
@@ -232,71 +230,6 @@ Page({
       })
       .finally(() => {
         if (this.isActive) this.setData({ teamNameSaving: false });
-      });
-  },
-
-  handleDisbandTeam: function () {
-    if (!this.data.permission.canDisbandTeam || this.data.disbanding || !this.data.hasTeam) return;
-    wx.showModal({
-      title: '解散当前团队',
-      content: '确定解散“' + this.data.team.name + '”吗？\n\n解散后，所有成员都将无法继续访问该仓库。\n商品和库存历史会被封存，无法继续操作。\n该操作当前无法由用户自行恢复。',
-      confirmText: '继续解散',
-      confirmColor: '#D94A45',
-      success: (result) => {
-        if (result.confirm) this.promptDisbandName();
-      }
-    });
-  },
-
-  promptDisbandName: function () {
-    wx.showModal({
-      title: '确认解散',
-      content: '请输入完整团队名称以确认解散',
-      editable: true,
-      placeholderText: this.data.team.name,
-      confirmText: '确认解散',
-      confirmColor: '#D94A45',
-      success: (result) => {
-        var input = result.content || '';
-        if (!result.confirm) return;
-        if (input !== this.data.team.name) {
-          wx.showToast({ title: '团队名称不一致', icon: 'none' });
-          return;
-        }
-        this.executeDisbandTeam(input);
-      }
-    });
-  },
-
-  executeDisbandTeam: function (confirmTeamName) {
-    if (this.data.disbanding) return;
-    this.disbandIntent = this.disbandIntent || {
-      requestKey: requestKey.createRequestKey('team-disband')
-    };
-    this.setData({ disbanding: true });
-    return teamService.disbandTeam({
-      confirmTeamName: confirmTeamName,
-      requestKey: this.disbandIntent.requestKey
-    })
-      .then((result) => {
-        if (!this.isActive) return;
-        this.disbandIntent = null;
-        getApp().applyBootstrapResult(result);
-        wx.showToast({ title: '团队已解散', icon: 'success' });
-        return getApp().bootstrap({ forceRefresh: true }).then(() => {
-          if (this.isActive) this.applyLocalState();
-        });
-      })
-      .catch((error) => {
-        if (this.isActive) {
-          wx.showToast({
-            title: error && error.message ? error.message : '解散团队失败，请重试',
-            icon: 'none'
-          });
-        }
-      })
-      .finally(() => {
-        if (this.isActive) this.setData({ disbanding: false });
       });
   },
 

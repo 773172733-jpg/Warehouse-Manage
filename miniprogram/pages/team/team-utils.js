@@ -87,6 +87,11 @@ function getSafeText(value, fallback = '—') {
   return text || fallback;
 }
 
+function getTeamInitial(value, fallback = '仓') {
+  const text = String(value || '').trim();
+  return text ? Array.from(text)[0] : fallback;
+}
+
 function formatRole(role) {
   return ROLE_META[role] || {
     label: '未知角色',
@@ -179,6 +184,7 @@ function getPagePermissionFlags(currentRole) {
     canManageMembers: isOwner,
     canManageAdminNotes,
     canEditTeamName: isOwner,
+    canDisbandTeam: isOwner,
     canLeaveTeam,
     canSeeReadonlyNotice: canLeaveTeam
   };
@@ -364,5 +370,6 @@ module.exports = {
   shouldReuseMembershipRequestKey,
   shouldRefreshAfterMembershipActionError,
   isMembershipContextInvalid,
-  getSafeText
+  getSafeText,
+  getTeamInitial
 };

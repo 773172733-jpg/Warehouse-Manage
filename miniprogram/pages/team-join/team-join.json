@@ -1,7 +1,7 @@
 {
   "navigationBarTitleText": "加入团队",
-  "navigationBarBackgroundColor": "#078B4B",
-  "navigationBarTextStyle": "white",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
   "usingComponents": {
     "app-loading": "/components/app-loading/app-loading",
     "error-state": "/components/error-state/error-state"
