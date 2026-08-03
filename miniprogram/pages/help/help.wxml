@@ -1,0 +1,51 @@
+<view class="help-page">
+  <view class="help-intro">
+    <text class="help-kicker">使用帮助</text>
+    <text class="help-title">从团队仓库到库存流水</text>
+    <text class="help-summary">按常用流程查找说明，也可以展开下方常见问题。</text>
+  </view>
+
+  <view wx:for="{{sections}}" wx:key="key" wx:for-item="section" class="help-section">
+    <text class="section-title">{{section.title}}</text>
+    <view class="section-list">
+      <view wx:for="{{section.items}}" wx:key="*this" wx:for-item="tip" class="section-row">
+        <text class="section-dot"></text>
+        <text class="section-copy">{{tip}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="help-block">
+    <text class="block-title">团队角色</text>
+    <view class="role-list">
+      <view wx:for="{{roles}}" wx:key="role" class="role-row">
+        <view class="role-heading">
+          <text class="role-code">{{item.role}}</text>
+          <text class="role-label">{{item.label}}</text>
+        </view>
+        <text class="role-summary">{{item.summary}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="help-block">
+    <text class="block-title">常见问题</text>
+    <view class="faq-list">
+      <view wx:for="{{faqs}}" wx:key="question" class="faq-item">
+        <view class="faq-question" data-index="{{index}}" catchtap="toggleFaq">
+          <text>{{item.question}}</text>
+          <text class="faq-arrow {{expandedFaqIndex === index ? 'faq-arrow--open' : ''}}">⌄</text>
+        </view>
+        <text wx:if="{{expandedFaqIndex === index}}" class="faq-answer">{{item.answer}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="version-panel">
+    <view>
+      <text class="version-name">{{appName}}</text>
+      <text class="version-number">{{displayVersion}}</text>
+    </view>
+    <text class="version-channel">{{releaseLabel}}</text>
+  </view>
+</view>

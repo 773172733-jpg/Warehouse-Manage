@@ -361,7 +361,7 @@ function testStaticBoundaries() {
   check(themeScan.status === 1 && !themeScan.stdout.trim(), '全部页面不得残留旧绿色主色变量');
 
   const testCount = fs.readdirSync(path.join(root, 'tests')).filter((file) => file.endsWith('.test.js')).length;
-  equal(testCount, 27, '测试文件数应随 2C7D 增加到 27');
+  equal(testCount, 28, '测试文件数应随 2C7D1 增加到 28');
   const localWip = childProcess.execFileSync('git', ['rev-parse', 'wip/2c7b-ui-20260719'], { cwd: root, encoding: 'utf8' }).trim();
   const remoteWip = childProcess.execFileSync('git', ['rev-parse', 'origin/wip/2c7b-ui-20260719'], { cwd: root, encoding: 'utf8' }).trim();
   equal(localWip, '72896795fbc5bb7644676ef49ae071e26604d7e2', '本地 WIP 指针不得变化');

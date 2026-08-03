@@ -1,4 +1,5 @@
 var avatarCatalog = require('../../constants/member-avatars.js');
+var appMeta = require('../../config/app-meta.js');
 
 var ROLE_MAP = {
   owner: { label: '创建者', className: 'owner' },
@@ -72,9 +73,15 @@ function normalizeProfile(profile, roleOverride) {
     currentTeam: team,
     hasTeam: hasTeam,
     appInfo: {
-      appName: safeText(profile.appInfo && profile.appInfo.appName, '口袋仓库Go'),
-      version: safeText(profile.appInfo && profile.appInfo.version, '以微信客户端为准'),
-      buildLabel: safeText(profile.appInfo && profile.appInfo.buildLabel, '团队共享库存管理')
+      appName: safeText(profile.appInfo && profile.appInfo.appName, appMeta.APP_NAME),
+      version: safeText(profile.appInfo && profile.appInfo.version, appMeta.DISPLAY_VERSION),
+      releaseChannel: safeText(profile.appInfo && profile.appInfo.releaseChannel, appMeta.RELEASE_CHANNEL),
+      releaseLabel: safeText(profile.appInfo && profile.appInfo.releaseLabel, '测试版本'),
+      buildLabel: safeText(profile.appInfo && profile.appInfo.buildLabel, '团队共享库存管理'),
+      intro: safeText(
+        profile.appInfo && profile.appInfo.intro,
+        '轻量、清晰的多人仓库与库存管理工具。'
+      )
     }
   };
 }

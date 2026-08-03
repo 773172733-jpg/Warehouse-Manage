@@ -11,7 +11,8 @@ const ROUTES = {
   CATALOG_RECYCLE_BIN: '/pages/catalog-recycle-bin/catalog-recycle-bin',
   RECORDS: '/pages/records/records',
   TEAM: '/pages/team/team',
-  PROFILE: '/pages/profile/profile'
+  PROFILE: '/pages/profile/profile',
+  HELP: '/pages/help/help'
 };
 
 module.exports = ROUTES;

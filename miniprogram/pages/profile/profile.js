@@ -1,14 +1,11 @@
 var utils = require('./profile-utils.js');
 var ROUTES = require('../../constants/routes.js');
 var avatarCatalog = require('../../constants/member-avatars.js');
+var appMeta = require('../../config/app-meta.js');
 var teamService = require('../../services/team-service.js');
 var teamContext = require('../../utils/team-context.js');
 
 var MODAL_CONTENT = {
-  help: {
-    title: '使用帮助',
-    bullets: ['搜索和查看商品', '管理员入库、出库和盘点', '查看库存流水', '查看库存预警', '管理团队成员权限']
-  },
   about: {
     title: '关于口袋仓库Go',
     type: 'about'
@@ -44,9 +41,12 @@ function buildProfileSource(globalData) {
       warehouseName: warehouse && warehouse.name ? warehouse.name : '默认仓库'
     } : null,
     appInfo: {
-      appName: '口袋仓库Go',
-      version: '以微信客户端为准',
-      buildLabel: '团队共享库存管理'
+      appName: appMeta.APP_NAME,
+      version: appMeta.DISPLAY_VERSION,
+      releaseChannel: appMeta.RELEASE_CHANNEL,
+      releaseLabel: '测试版本',
+      buildLabel: '团队共享库存管理',
+      intro: '轻量、清晰的多人仓库与库存管理工具。'
     }
   };
 }
@@ -88,6 +88,10 @@ Page({
 
   openTeamSwitch: function () {
     wx.navigateTo({ url: ROUTES.TEAM_SWITCH });
+  },
+
+  openHelp: function () {
+    wx.navigateTo({ url: ROUTES.HELP });
   },
 
   onUnload: function () {
@@ -203,7 +207,7 @@ Page({
       placeholderText: '请输入2至30个字符',
       content: this.data.team.name,
       confirmText: '保存',
-      confirmColor: '#078B4B',
+      confirmColor: '#E21D2B',
       success: (result) => {
         if (result.confirm) this.saveTeamName(result.content || '');
       }

@@ -58,7 +58,7 @@
   <view class="section-block">
     <view class="block-title">帮助与关于</view>
     <view class="entry-list">
-      <view class="entry-row" data-modal="help" catchtap="openModalFromTap">
+      <view class="entry-row" catchtap="openHelp">
         <view><text class="entry-title">使用帮助</text><text class="entry-desc">查看口袋仓库Go基础使用说明</text></view>
         <text class="entry-arrow">›</text>
       </view>
@@ -105,11 +105,20 @@
       </view>
 
       <view wx:elif="{{activeModal === 'about'}}" class="about-panel">
-        <text class="about-name">{{appInfo.appName}}</text>
-        <text class="about-desc">团队共享库存管理工具</text>
+        <view class="about-title-row">
+          <text class="about-name">{{appInfo.appName}}</text>
+          <text class="about-channel">{{appInfo.releaseLabel}}</text>
+        </view>
+        <text class="about-desc">{{appInfo.intro}}</text>
         <view class="detail-rows">
           <view class="detail-row"><text>版本</text><text>{{appInfo.version}}</text></view>
           <view class="detail-row"><text>用途</text><text>{{appInfo.buildLabel}}</text></view>
+        </view>
+        <view class="about-capabilities">
+          <text class="about-capability">多仓库切换与团队协作</text>
+          <text class="about-capability">商品、图片和库存管理</text>
+          <text class="about-capability">入库、出库、盘点与预警</text>
+          <text class="about-capability">库存流水与商品回收站</text>
         </view>
       </view>
 
