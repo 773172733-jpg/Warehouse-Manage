@@ -305,6 +305,10 @@ async function testCloudTransactionsAndPermissions() {
   const productId = created.product.id;
   const warehouseProductId = created.warehouseProduct.id;
   const originalRecordCount = fixture.documents.stock_records.size;
+  const initialRecord = Array.from(fixture.documents.stock_records.values())[0];
+  assert.strictEqual(initialRecord.operatorMemberCode, '001');
+  assert.strictEqual(initialRecord.operatorNameSnapshot, '测试用户');
+  assert.strictEqual(initialRecord.operatorRole, 'owner');
   const originalTeamCount = fixture.documents.teams.get(TEAM_ID).activeProductCount;
   const beforeWarehouse = fixture.documents.warehouse_products.get(warehouseProductId);
   const originalStockVersion = beforeWarehouse.stockVersion;
@@ -337,7 +341,7 @@ async function testCloudTransactionsAndPermissions() {
     ERROR_CODES.PRODUCT_VERSION_CONFLICT
   );
 
-  fixture.membership.role = 'viewer';
+  fixture.documents.team_members.get(fixture.membership._id).role = 'viewer';
   await expectAsyncCode(
     () => updateProduct(fixture.db, fixture.user, updateInput(productId, {
       requestKey: 'viewer_update_12345678', expectedVersion: 2
@@ -353,7 +357,7 @@ async function testCloudTransactionsAndPermissions() {
     warehouseProductId,
     requestKey: 'viewer_restore_123456'
   }), ERROR_CODES.FORBIDDEN);
-  fixture.membership.role = 'admin';
+  fixture.documents.team_members.get(fixture.membership._id).role = 'admin';
 
   await expectAsyncCode(() => removeProductFromWarehouse(fixture.db, fixture.user, {
     warehouseProductId,

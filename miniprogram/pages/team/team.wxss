@@ -398,11 +398,16 @@
 }
 
 .review-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 70rpx;
   margin: 0;
+  padding: 0;
   border-radius: 12rpx;
+  box-sizing: border-box;
   font-size: 25rpx;
-  line-height: 70rpx;
+  line-height: 1.2;
 }
 
 .review-button--reject {

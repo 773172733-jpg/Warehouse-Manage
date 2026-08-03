@@ -71,8 +71,7 @@
           <text class="sr-detail-value">{{item.referenceNo}}</text>
         </view>
         <view class="sr-record-foot">
-          <text wx:if="{{item.showOperatorName}}">{{item.operatorDisplayName}}</text>
-          <text>{{item.operatorRoleLabel}}</text>
+          <text>{{item.operatorText}}</text>
         </view>
       </view>
     </view>

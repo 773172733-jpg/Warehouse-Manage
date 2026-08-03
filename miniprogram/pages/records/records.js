@@ -60,9 +60,18 @@ function getDateRange(value) {
 }
 
 function getRoleLabel(role) {
-  if (role === 'owner') return '所有者';
+  if (role === 'owner') return '创建者';
   if (role === 'admin') return '管理员';
   return '成员';
+}
+
+function getOperatorText(record) {
+  const code = String((record && record.operatorMemberCode) || '').trim();
+  const name = String((record && record.operatorDisplayName) || '').trim();
+  const role = getRoleLabel(record && record.operatorRole);
+  return [code ? '成员 ' + code : '', name, role]
+    .filter((value, index, values) => value && values.indexOf(value) === index)
+    .join(' · ');
 }
 
 function getReasonText(record) {
@@ -109,7 +118,8 @@ function mapRecord(record) {
     unit,
     reasonText: getReasonText(record),
     referenceText: getReferenceText(record),
-    operatorText: getRoleLabel(record && record.operatorRole),
+    operatorText: getOperatorText(record),
+    operatorMemberCode: String((record && record.operatorMemberCode) || ''),
     operatorName: String((record && record.operatorDisplayName) || ''),
     createdAtText: formatDateTime(record && record.createdAt),
     groupKey: formatDateGroup(record && record.createdAt),
@@ -412,6 +422,7 @@ module.exports = {
   TYPE_OPTIONS,
   DATE_OPTIONS,
   getDateRange,
+  getOperatorText,
   mapRecord,
   groupRecords
 };

@@ -8,6 +8,10 @@ const {
 } = require('../../common/idempotency.js');
 const { requireCurrentTeamAccess, requireRole } = require('../../common/permissions.js');
 const {
+  assignMembershipCodeInTransaction,
+  buildOperatorIdentitySnapshot
+} = require('../../common/member-identity.js');
+const {
   resolveProductImageAccessUrls
 } = require('../../common/product-image-access.js');
 const {
@@ -298,7 +302,7 @@ function buildInitialRecordDocument(input, productId, warehouseProductId, contex
   if (input.initialStock <= 0) {
     return null;
   }
-  return {
+  return Object.assign({
     teamId: context.teamId,
     warehouseId: context.warehouseId,
     productId,
@@ -315,12 +319,12 @@ function buildInitialRecordDocument(input, productId, warehouseProductId, contex
     remark: '',
     operatorId: context.userId,
     operatorMemberId: context.membershipId,
-    operatorNameSnapshot: context.operatorName,
+    operatorRole: context.operatorRole,
     requestAction: PRODUCT_CREATE_ACTION,
     requestKey: input.requestKey,
     requestHash: context.requestHash,
     createdAt: context.now
-  };
+  }, context.operatorIdentity || { operatorNameSnapshot: context.operatorName });
 }
 
 function assertExistingCreate(existing, warehouseProduct, initialRecord, input, requestHash) {
@@ -402,12 +406,20 @@ async function createProduct(db, user, rawInput, options) {
 
       const now = db.serverDate();
       const lifecycleNow = new Date();
+      const identifiedMembership = await assignMembershipCodeInTransaction(
+        transaction,
+        db,
+        locked.team,
+        locked.membership,
+        now
+      );
       const documentContext = {
         teamId: locked.team._id,
         warehouseId: locked.warehouse._id,
         userId: locked.user._id,
         membershipId: locked.membership._id,
-        operatorName: locked.user.displayName || '微信用户',
+        operatorRole: identifiedMembership.role,
+        operatorIdentity: buildOperatorIdentitySnapshot(identifiedMembership, locked.user),
         requestHash,
         now
       };

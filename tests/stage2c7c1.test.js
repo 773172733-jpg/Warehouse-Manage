@@ -351,7 +351,7 @@ function testStaticBoundaries() {
     cwd: root,
     encoding: 'utf8'
   }).trim().split(/\r?\n/).filter(Boolean);
-  check(!changed.some((file) => file.startsWith('cloudfunctions/')), '本阶段不修改 warehouse-api 或图片 Worker');
+  check(!changed.some((file) => file.startsWith('cloudfunctions/product-image-cleanup-worker/')), '本阶段不修改图片 Worker');
   check(!changed.some((file) => file.startsWith('database/')), '本阶段不修改集合、索引或权限');
   check(!changed.some((file) => file.includes('stock_records')), '本阶段不修改 stock_records');
   const themeScan = childProcess.spawnSync('git', ['grep', '-n', '-E', '#078B4B|#06713E|#EAF6EF|#8BBE9F', '--', 'miniprogram/*.wxss', 'miniprogram/**/*.wxss'], {

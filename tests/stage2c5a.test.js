@@ -89,6 +89,7 @@ function createRecord(index, overrides = {}) {
     reason: type === 'initial' ? 'initial_stock' : `reason-${index}`,
     referenceNo: `REF-${index}`,
     operatorUserId: USER_ID,
+    operatorMemberId: createMembershipId(TEAM_ID, USER_ID),
     operatorRole: index % 2 ? 'admin' : 'owner',
     operatorNameSnapshot: `operator-${index}`,
     requestKey: `secret-request-${index}`,
@@ -111,14 +112,19 @@ function createFixture(role = 'owner', options = {}) {
     teams: new Map([[TEAM_ID, {
       _id: TEAM_ID,
       status: 'active',
-      defaultWarehouseId: WAREHOUSE_ID
+      defaultWarehouseId: WAREHOUSE_ID,
+      nextMemberSequence: role === 'owner' ? 2 : 3
     }]]),
     team_members: new Map([[membershipId, {
       _id: membershipId,
       teamId: TEAM_ID,
       userId: USER_ID,
       role,
-      status: options.membershipStatus || 'active'
+      status: options.membershipStatus || 'active',
+      memberSequence: role === 'owner' ? 1 : 2,
+      memberCode: role === 'owner' ? '001' : '002',
+      teamNickname: '仓库值班员',
+      adminNote: '东区负责人'
     }]]),
     warehouses: new Map([[WAREHOUSE_ID, {
       _id: WAREHOUSE_ID,
@@ -309,7 +315,7 @@ async function expectCode(callback, code) {
 }
 
 function assertNoSensitiveFields(item) {
-  ['teamId', 'warehouseId', 'operatorUserId', 'requestKey', 'requestHash'].forEach((field) => {
+  ['teamId', 'warehouseId', 'operatorUserId', 'operatorMemberId', 'requestKey', 'requestHash'].forEach((field) => {
     assert.strictEqual(Object.prototype.hasOwnProperty.call(item, field), false, field);
   });
 }
@@ -370,6 +376,17 @@ async function testFilteringSortingCursorAndMapping() {
     assert.ok(new Date(previous.createdAt).getTime() >= new Date(current.createdAt).getTime());
   }
   all.items.forEach(assertNoSensitiveFields);
+  assert.strictEqual(all.items[0].operatorMemberCode, '002');
+  assert.strictEqual(all.items[0].operatorDisplayName, '仓库值班员');
+
+  const adminFixture = createFixture('admin');
+  const adminResult = await listWarehouseStockRecords(
+    adminFixture.db,
+    adminFixture.user,
+    { pageSize: 1 }
+  );
+  assert.strictEqual(adminResult.items[0].operatorMemberCode, '002');
+  assert.strictEqual(adminResult.items[0].operatorDisplayName, '东区负责人');
 
   const inbound = await listWarehouseStockRecords(fixture.db, fixture.user, {
     type: 'inbound',
@@ -453,12 +470,14 @@ function testClientAndStaticWiring() {
     reason: '采购到货',
     referenceNo: 'PO-1',
     operatorRole: 'admin',
+    operatorMemberCode: '002',
+    operatorDisplayName: '东区负责人',
     createdAt: '2026-07-18T13:20:00.000Z',
     canNavigate: true
   });
   assert.strictEqual(mapped.deltaText, '+10');
   assert.strictEqual(mapped.stockText, '20 → 30');
-  assert.strictEqual(mapped.operatorText, '管理员');
+  assert.strictEqual(mapped.operatorText, '成员 002 · 东区负责人 · 管理员');
 }
 
 function testStaticSourceRules() {

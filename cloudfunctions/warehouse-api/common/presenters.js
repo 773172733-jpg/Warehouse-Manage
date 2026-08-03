@@ -3,6 +3,7 @@ const {
   getMemberAvatarKey,
   getMemberDisplayName
 } = require('./member-profile.js');
+const { getMemberCode } = require('./member-identity.js');
 
 function presentUser(user) {
   return user ? {
@@ -18,6 +19,7 @@ function presentMembership(membership, user) {
     teamId: membership.teamId,
     role: membership.role,
     status: membership.status,
+    memberCode: getMemberCode(membership),
     teamNickname: membership.teamNickname || '',
     displayName: getMemberDisplayName(membership, user),
     avatarKey: getMemberAvatarKey(membership),
@@ -104,6 +106,7 @@ function presentMember(membership, user, currentUserId, options) {
     avatarKey: getMemberAvatarKey(membership),
     role: membership.role,
     status: membership.status,
+    memberCode: getMemberCode(membership),
     joinedAt: membership.joinedAt || null,
     isCurrentUser: membership.userId === currentUserId
   };

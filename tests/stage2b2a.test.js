@@ -1,4 +1,6 @@
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { createRequestKey } = require('../miniprogram/utils/request-key.js');
 const {
   JOIN_VIEW_STATES,
@@ -123,14 +125,97 @@ function testStartupRouting() {
   );
 }
 
-function run() {
+async function testRemovedMemberCanChooseCreateTeam() {
+  const root = path.resolve(__dirname, '..');
+  const inventoryPage = fs.readFileSync(
+    path.join(root, 'miniprogram/pages/inventory/inventory.js'),
+    'utf8'
+  );
+  const setupPage = fs.readFileSync(
+    path.join(root, 'miniprogram/pages/team-setup/team-setup.js'),
+    'utf8'
+  );
+  const joinPage = fs.readFileSync(
+    path.join(root, 'miniprogram/pages/team-join/team-join.js'),
+    'utf8'
+  );
+
+  assert.ok(inventoryPage.includes("ROUTES.TEAM_SETUP + '?intent=create'"));
+  assert.ok(setupPage.includes("query.intent === 'create'"));
+  assert.ok(setupPage.includes('this.ensureNoActiveTeam(this.preferCreate)'));
+  assert.ok(setupPage.includes('if (preferCreate)'));
+  assert.ok(joinPage.includes("'?intent=create'"));
+
+  const teamService = require('../miniprogram/services/team-service.js');
+  const originalPage = global.Page;
+  const originalGetApp = global.getApp;
+  const originalWx = global.wx;
+  const originalGetJoinStatus = teamService.getJoinStatus;
+  let pageConfig = null;
+  let joinStatusCalls = 0;
+  let navigationCalls = 0;
+
+  try {
+    global.Page = (config) => { pageConfig = config; };
+    global.getApp = () => ({
+      bootstrap: () => Promise.resolve({
+        onboardingRequired: true,
+        membership: null,
+        team: null
+      })
+    });
+    global.wx = {
+      redirectTo: () => { navigationCalls += 1; },
+      switchTab: () => { navigationCalls += 1; }
+    };
+    teamService.getJoinStatus = () => {
+      joinStatusCalls += 1;
+      return Promise.resolve({ application: { status: 'removed' } });
+    };
+
+    const modulePath = require.resolve('../miniprogram/pages/team-setup/team-setup.js');
+    delete require.cache[modulePath];
+    require('../miniprogram/pages/team-setup/team-setup.js');
+
+    const page = Object.assign({}, pageConfig, {
+      data: Object.assign({}, pageConfig.data),
+      setData(update) {
+        this.data = Object.assign({}, this.data, update);
+      }
+    });
+    page.onLoad({ intent: 'create' });
+    page.onShow();
+    const accessPromise = page.accessPromise;
+    assert.ok(accessPromise);
+    await accessPromise;
+
+    assert.strictEqual(page.preferCreate, true);
+    assert.strictEqual(page.data.accessChecking, false);
+    assert.strictEqual(joinStatusCalls, 0);
+    assert.strictEqual(navigationCalls, 0);
+  } finally {
+    teamService.getJoinStatus = originalGetJoinStatus;
+    if (originalPage === undefined) delete global.Page;
+    else global.Page = originalPage;
+    if (originalGetApp === undefined) delete global.getApp;
+    else global.getApp = originalGetApp;
+    if (originalWx === undefined) delete global.wx;
+    else global.wx = originalWx;
+  }
+}
+
+async function run() {
   testInviteCodeNormalizationAndValidation();
   testErrorMessages();
   testJoinStateMapping();
   testRequestKeyIntentReuse();
   testJoinPayloadWhitelist();
   testStartupRouting();
+  await testRemovedMemberCanChooseCreateTeam();
   console.log('stage2b2a tests passed');
 }
 
-run();
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

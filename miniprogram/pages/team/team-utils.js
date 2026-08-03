@@ -126,6 +126,7 @@ function mapMember(member, expectedStatus) {
 
   return {
     id: String(member.id),
+    memberCode: String(member.memberCode || ''),
     name,
     teamNickname: member.teamNickname || '',
     avatarKey: avatarCatalog.normalizeAvatarKey(member.avatarKey, member.id),
@@ -155,7 +156,8 @@ function filterMembers(members, filters = {}) {
   return members.filter((member) => {
     const matchesKeyword = !keyword ||
       normalizeText(member.name).includes(keyword) ||
-      normalizeText(member.adminNote).includes(keyword);
+      normalizeText(member.adminNote).includes(keyword) ||
+      normalizeText(member.memberCode).includes(keyword);
     const matchesRole = role === 'all' || member.role === role;
     return matchesKeyword && matchesRole;
   });

@@ -235,6 +235,8 @@ async function testCreateMultipleTeams() {
   check(fixture.documents.teams.has(teamId), '第二团队已创建');
   check(fixture.documents.warehouses.has(warehouseId), '第二默认仓库已创建');
   check(fixture.documents.team_members.get(createMembershipId(teamId, IDS.user)).role === 'owner', '新团队角色为owner');
+  check(fixture.documents.team_members.get(createMembershipId(teamId, IDS.user)).memberCode === '001', '创建者固定成员编号为001');
+  check(fixture.documents.teams.get(teamId).nextMemberSequence === 2, '新团队成员编号从002继续');
   check(fixture.user(IDS.user).currentTeamId === teamId, '创建后自动切换');
   check(fixture.user(IDS.user).currentWarehouseId === warehouseId, '创建后同步仓库');
   assert.deepStrictEqual(fixture.documents.teams.get(IDS.teamA), oldTeam);
@@ -290,6 +292,7 @@ async function testReviewPreservesContext() {
     memberId: targetMemberId, decision: 'approve', remark: '', requestKey: 'review_keep_1234'
   });
   check(fixture.documents.team_members.get(targetMemberId).status === 'active', '目标关系通过');
+  check(fixture.documents.team_members.get(targetMemberId).memberCode === '002', '首位审核通过成员编号为002');
   check(fixture.user(IDS.target).currentTeamId === IDS.teamB, '有效当前团队不被覆盖');
   check(fixture.documents.team_members.get(createMembershipId(IDS.teamB, IDS.target)).role === 'admin', '其他团队角色不变');
 
@@ -299,6 +302,7 @@ async function testReviewPreservesContext() {
   });
   check(fixture.user(IDS.targetEmpty).currentTeamId === IDS.teamA, '无有效上下文时设置新团队');
   check(fixture.user(IDS.targetEmpty).currentWarehouseId === fixture.warehouseId(IDS.teamA), '审核同步默认仓库');
+  check(fixture.documents.team_members.get(emptyMemberId).memberCode === '003', '后续成员编号顺序递增');
 }
 
 async function testListAndSwitch() {

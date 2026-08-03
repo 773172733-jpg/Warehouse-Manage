@@ -56,14 +56,17 @@ function createFixture(role = 'owner', options = {}) {
     teams: new Map([[TEAM_ID, {
       _id: TEAM_ID,
       status: 'active',
-      defaultWarehouseId: WAREHOUSE_ID
+      defaultWarehouseId: WAREHOUSE_ID,
+      nextMemberSequence: role === 'owner' ? 2 : 3
     }]]),
     team_members: new Map([[membershipId, {
       _id: membershipId,
       teamId: TEAM_ID,
       userId: USER_ID,
       role,
-      status: options.membershipStatus || 'active'
+      status: options.membershipStatus || 'active',
+      memberSequence: role === 'owner' ? 1 : 2,
+      memberCode: role === 'owner' ? '001' : '002'
     }]]),
     warehouses: new Map([[WAREHOUSE_ID, {
       _id: WAREHOUSE_ID,
@@ -102,6 +105,7 @@ function createFixture(role = 'owner', options = {}) {
       reason: type === 'initial' ? 'initial_stock' : `reason-${index}`,
       referenceNo: `REF-${index}`,
       operatorUserId: USER_ID,
+      operatorMemberId: membershipId,
       operatorRole: index % 2 ? 'admin' : 'owner',
       operatorNameSnapshot: '',
       requestKey: `secret-request-${index}`,
@@ -235,9 +239,9 @@ function testInputAndPresentation() {
   assert.strictEqual(presented.delta, 100);
   assert.strictEqual(presented.quantity, 100);
   assert.strictEqual(presented.referenceNo, 'OPENING');
-  assert.strictEqual(presented.operatorDisplayName, '所有者');
+  assert.strictEqual(presented.operatorDisplayName, '创建者');
   const json = JSON.stringify(presented);
-  ['requestKey', 'requestHash', 'operatorUserId', 'teamId'].forEach((field) => {
+  ['requestKey', 'requestHash', 'operatorUserId', 'operatorMemberId', 'teamId'].forEach((field) => {
     assert.strictEqual(json.includes(field), false);
   });
 }

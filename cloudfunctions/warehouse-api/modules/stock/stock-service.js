@@ -6,6 +6,10 @@ const {
 } = require('../../common/idempotency.js');
 const { computeStockStatus } = require('../../common/product-utils.js');
 const {
+  assignMembershipCodeInTransaction,
+  buildOperatorIdentitySnapshot
+} = require('../../common/member-identity.js');
+const {
   STOCK_TYPES,
   sanitizeStockInput,
   createStockRequestHash,
@@ -85,7 +89,7 @@ function assertProduct(product, teamId) {
 }
 
 function buildStockRecord(action, input, mutation, context) {
-  return {
+  return Object.assign({
     teamId: context.teamId,
     warehouseId: context.warehouseId,
     warehouseProductId: context.warehouseProductId,
@@ -111,11 +115,10 @@ function buildStockRecord(action, input, mutation, context) {
     operatorId: context.user._id,
     operatorRole: context.membership.role,
     operatorMemberId: context.membership._id,
-    operatorNameSnapshot: context.user.displayName || '',
     stockVersionBefore: context.stockVersionBefore,
     stockVersionAfter: context.stockVersionAfter,
     createdAt: context.now
-  };
+  }, buildOperatorIdentitySnapshot(context.membership, context.user));
 }
 
 async function assertStockMembershipState(db, user) {
@@ -201,6 +204,13 @@ async function mutateStock(db, user, action, rawInput) {
         throw new ApiError(ERROR_CODES.STOCK_VERSION_CONFLICT, 'Stock version cannot be incremented.');
       }
       const now = db.serverDate();
+      const identifiedMembership = await assignMembershipCodeInTransaction(
+        transaction,
+        db,
+        locked.team,
+        locked.membership,
+        now
+      );
       const recordData = buildStockRecord(action, input, mutation, {
         teamId: locked.team._id,
         warehouseId: locked.warehouse._id,
@@ -208,7 +218,7 @@ async function mutateStock(db, user, action, rawInput) {
         warehouseProduct,
         product,
         user: locked.user,
-        membership: locked.membership,
+        membership: identifiedMembership,
         requestHash,
         stockStatus,
         stockVersionBefore,

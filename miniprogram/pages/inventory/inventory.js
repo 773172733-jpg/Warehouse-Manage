@@ -501,7 +501,7 @@ Page({
 
   openTeamSetup(event) {
     const mode = String(event.currentTarget.dataset.mode || 'create');
-    const url = mode === 'join' ? ROUTES.TEAM_JOIN : ROUTES.TEAM_SETUP;
+    const url = mode === 'join' ? ROUTES.TEAM_JOIN : ROUTES.TEAM_SETUP + '?intent=create';
     wx.navigateTo({ url });
   },
 

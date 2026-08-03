@@ -34,9 +34,18 @@ function formatDateTime(value) {
 }
 
 function getRoleLabel(role) {
-  if (role === 'owner') return '所有者';
+  if (role === 'owner') return '创建者';
   if (role === 'admin') return '管理员';
   return '操作成员';
+}
+
+function getOperatorText(record) {
+  const code = String((record && record.operatorMemberCode) || '').trim();
+  const name = String((record && record.operatorDisplayName) || '').trim();
+  const role = getRoleLabel(record && record.operatorRole);
+  return [code ? '成员 ' + code : '', name, role]
+    .filter((value, index, values) => value && values.indexOf(value) === index)
+    .join(' · ');
 }
 
 function mapRecord(record, unit) {
@@ -68,7 +77,9 @@ function mapRecord(record, unit) {
     reason,
     referenceNo: String((record && record.referenceNo) || ''),
     operatorDisplayName: String((record && record.operatorDisplayName) || ''),
+    operatorMemberCode: String((record && record.operatorMemberCode) || ''),
     operatorRoleLabel: getRoleLabel(record && record.operatorRole),
+    operatorText: getOperatorText(record),
     showOperatorName: Boolean(
       record &&
       record.operatorDisplayName &&
@@ -376,5 +387,6 @@ module.exports = {
   PAGE_SIZE,
   TYPE_OPTIONS,
   formatDateTime,
+  getOperatorText,
   mapRecord
 };

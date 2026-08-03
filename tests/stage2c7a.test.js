@@ -261,6 +261,11 @@ async function testSafeMemberProjection() {
     const fixture = createFixture();
     const response = await listMembers(fixture.db, fixture.user(role), { status: 'active' });
     assert.ok(response.members.length >= 3);
+    const codes = response.members.map((member) => member.memberCode);
+    assert.ok(codes.every(Boolean));
+    assert.strictEqual(new Set(codes).size, codes.length);
+    const owner = response.members.find((member) => member.role === 'owner');
+    assert.strictEqual(owner.memberCode, '001');
     response.members.forEach((member) => {
       assert.strictEqual(Object.prototype.hasOwnProperty.call(member, 'adminNote'), true);
       assert.strictEqual(Object.prototype.hasOwnProperty.call(member, 'openId'), false);

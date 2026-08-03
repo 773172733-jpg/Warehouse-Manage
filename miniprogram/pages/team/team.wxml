@@ -189,6 +189,7 @@
             <text wx:if="{{permission.canManageAdminNotes}}" class="member-remark">管理备注：{{item.adminNote || '未填写'}}</text>
             <view class="member-meta">
               <text class="role-badge role-badge--{{item.roleClass}}">{{item.roleLabel}}</text>
+              <text wx:if="{{item.memberCode}}" class="member-time">成员编号 {{item.memberCode}}</text>
               <text class="member-time">加入 {{item.joinedAtText}}</text>
             </view>
           </view>
@@ -275,6 +276,10 @@
         <view class="sheet-detail-row">
           <text>当前身份</text>
           <text>{{selectedMember.isCurrentUser ? '当前用户' : '团队成员'}}</text>
+        </view>
+        <view wx:if="{{selectedMember.memberCode}}" class="sheet-detail-row">
+          <text>成员编号</text>
+          <text>{{selectedMember.memberCode}}</text>
         </view>
         <view wx:if="{{permission.canManageAdminNotes && selectedMember.hasAdminNoteAccess}}" class="sheet-detail-row">
           <text>管理备注</text>

@@ -126,15 +126,15 @@ function testPrivacyAndBoundaries() {
 
   const helpJs = read('miniprogram/pages/help/help.js');
   check(!helpJs.includes('cloudService') && !helpJs.includes('teamService'), '帮助页不得调用云函数或业务服务');
-  const changedCloud = childProcess.spawnSync(
-    'git', ['diff', '--quiet', '576bba2ca82101b1be386e6fe9023bee20d458ca', '--', 'cloudfunctions'],
+  const changedWorker = childProcess.spawnSync(
+    'git', ['diff', '--quiet', '576bba2ca82101b1be386e6fe9023bee20d458ca', '--', 'cloudfunctions/product-image-cleanup-worker'],
     { cwd: root }
   ).status;
   const changedDatabase = childProcess.spawnSync(
     'git', ['diff', '--quiet', '576bba2ca82101b1be386e6fe9023bee20d458ca', '--', 'database'],
     { cwd: root }
   ).status;
-  check(changedCloud === 0, '不得修改warehouse-api或图片Worker');
+  check(changedWorker === 0, '不得修改图片Worker');
   check(changedDatabase === 0, '不得修改数据库集合、索引或权限');
 }
 

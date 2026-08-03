@@ -284,7 +284,8 @@ Page({
     wx.navigateBack({
       delta: 1,
       fail: () => {
-        wx.redirectTo({ url: ROUTES.TEAM_SETUP });
+        const suffix = this.multiTeamMode ? '?from=team-switch' : '?intent=create';
+        wx.redirectTo({ url: ROUTES.TEAM_SETUP + suffix });
       }
     });
   },

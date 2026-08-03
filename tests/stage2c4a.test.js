@@ -75,7 +75,9 @@ function createFixture(role = 'owner', options = {}) {
       teamId: TEAM_ID,
       userId: USER_ID,
       role,
-      status: 'active'
+      status: 'active',
+      teamNickname: '库存主管',
+      adminNote: '东区管理员'
     }]]),
     warehouses: new Map([[WAREHOUSE_ID, {
       _id: WAREHOUSE_ID,
@@ -299,6 +301,10 @@ async function testOwnerAdminViewerAndResponses() {
     assert.ok(result.createdAt instanceof Date);
     assert.strictEqual(fixture.documents.warehouse_products.get(WAREHOUSE_PRODUCT_ID).stock, 14);
     assert.strictEqual(fixture.documents.stock_records.size, 1);
+    const storedRecord = Array.from(fixture.documents.stock_records.values())[0];
+    assert.strictEqual(storedRecord.operatorMemberCode, role === 'owner' ? '001' : '002');
+    assert.strictEqual(storedRecord.operatorNameSnapshot, '库存主管');
+    assert.strictEqual(storedRecord.operatorAdminNoteSnapshot, '东区管理员');
     ['operatorUserId', 'operatorRole', 'requestHash', 'requestKey', 'teamId', 'warehouseId']
       .forEach((field) => assert.strictEqual(Object.prototype.hasOwnProperty.call(result, field), false));
   }

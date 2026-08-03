@@ -25,6 +25,7 @@ Page({
   onLoad(query) {
     this.isActive = true;
     this.multiTeamMode = Boolean(query && query.from === 'team-switch');
+    this.preferCreate = Boolean(query && query.intent === 'create');
     this.isNavigating = false;
     this.accessPromise = null;
     this.pendingRequestKey = '';
@@ -35,7 +36,7 @@ Page({
     if (this.multiTeamMode) {
       this.setData({ accessChecking: false, accessError: '' });
     } else {
-      this.ensureNoActiveTeam();
+      this.ensureNoActiveTeam(this.preferCreate);
     }
   },
 
@@ -176,7 +177,7 @@ Page({
     });
   },
 
-  ensureNoActiveTeam() {
+  ensureNoActiveTeam(preferCreate = false) {
     if (this.accessPromise || this.isNavigating) {
       return this.accessPromise || Promise.resolve();
     }
@@ -190,6 +191,11 @@ Page({
         }
         if (!result.onboardingRequired) {
           this.openInventory();
+          return;
+        }
+
+        if (preferCreate) {
+          this.setData({ accessChecking: false, accessError: '' });
           return;
         }
 

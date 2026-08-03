@@ -3,6 +3,7 @@ const { ApiError, ERROR_CODES, isApiError } = require('../../common/errors.js');
 const { COLLECTIONS, getDocument } = require('../../common/database.js');
 const { createMembershipId } = require('../../common/idempotency.js');
 const { normalizeWhitespace } = require('../../common/product-utils.js');
+const { ensureTeamMemberCodes, getMemberCode } = require('../../common/member-identity.js');
 const {
   requireProductAccess,
   assertWarehouseProductAccess
@@ -295,7 +296,11 @@ async function queryRecordChunk(db, access, input, cursor, limit) {
       sourceOrDestination: true,
       remark: true,
       operatorRole: true,
+      operatorMemberId: true,
+      operatorMemberCode: true,
       operatorNameSnapshot: true,
+      operatorTeamNicknameSnapshot: true,
+      operatorAdminNoteSnapshot: true,
       stockVersionBefore: true,
       stockVersionAfter: true,
       createdAt: true
@@ -309,15 +314,41 @@ function normalizeRecordType(value) {
   return RECORD_TYPES.includes(type) && type !== 'all' ? type : 'initial';
 }
 
-function getOperatorDisplayName(record) {
+function getOperatorMembership(record, options) {
+  const memberships = options && options.operatorMembershipsById;
+  return memberships instanceof Map && record && record.operatorMemberId
+    ? memberships.get(record.operatorMemberId) || null
+    : null;
+}
+
+function getOperatorDisplayName(record, options) {
+  const membership = getOperatorMembership(record, options);
+  const canViewAdminNote = Boolean(options && options.canViewAdminNote);
+  const adminNote = canViewAdminNote
+    ? safeText(
+      (record && record.operatorAdminNoteSnapshot) || (membership && membership.adminNote),
+      40
+    )
+    : '';
+  if (adminNote) return adminNote;
+  const teamNickname = safeText(
+    (record && record.operatorTeamNicknameSnapshot) || (membership && membership.teamNickname),
+    20
+  );
+  if (teamNickname) return teamNickname;
   const name = safeText(record && record.operatorNameSnapshot, 50);
   if (name) return name;
-  if (record && record.operatorRole === 'owner') return '所有者';
+  if (record && record.operatorRole === 'owner') return '创建者';
   if (record && record.operatorRole === 'admin') return '管理员';
   return '系统记录';
 }
 
-function presentStockRecord(record) {
+function getOperatorMemberCode(record, options) {
+  return safeText(record && record.operatorMemberCode, 12) ||
+    getMemberCode(getOperatorMembership(record, options));
+}
+
+function presentStockRecord(record, options) {
   const delta = safeInteger(
     record && record.delta,
     safeInteger(record && record.changeQuantity, 0)
@@ -344,7 +375,8 @@ function presentStockRecord(record) {
       (record && record.referenceNo) || (record && record.sourceOrDestination),
       50
     ),
-    operatorDisplayName: getOperatorDisplayName(record),
+    operatorMemberCode: getOperatorMemberCode(record, options),
+    operatorDisplayName: getOperatorDisplayName(record, options),
     operatorRole,
     stockVersionBefore: Number.isSafeInteger(record && record.stockVersionBefore)
       ? record.stockVersionBefore
@@ -422,7 +454,7 @@ function presentWarehouseStockRecord(record, maps) {
     ? warehouseProduct
     : null;
   const imageAccess = imageAccessByProductId.get(record.productId);
-  const base = presentStockRecord(record);
+  const base = presentStockRecord(record, maps);
   const name = safeText(
     (activeProduct && activeProduct.name) ||
       (warehouseProduct && warehouseProduct.productNameSnapshot) ||
@@ -455,6 +487,7 @@ async function listStockRecords(db, user, rawInput) {
   const input = validateRecordListInput(rawInput);
   try {
     const access = await requireProductAccess(db, user);
+    const operatorMembershipsById = await ensureTeamMemberCodes(db, access.team._id);
     const warehouseProduct = await getDocument(
       db,
       COLLECTIONS.WAREHOUSE_PRODUCTS,
@@ -499,7 +532,10 @@ async function listStockRecords(db, user, rawInput) {
       : lastScannedRecord;
 
     return {
-      items: page.map(presentStockRecord),
+      items: page.map((record) => presentStockRecord(record, {
+        operatorMembershipsById,
+        canViewAdminNote: ['owner', 'admin'].includes(access.membership.role)
+      })),
       nextCursor: hasMore && cursorRecord
         ? encodeRecordCursor(cursorRecord, input.queryHash)
         : null,
@@ -549,7 +585,11 @@ async function queryWarehouseRecordPage(db, access, input) {
       sourceOrDestination: true,
       remark: true,
       operatorRole: true,
+      operatorMemberId: true,
+      operatorMemberCode: true,
       operatorNameSnapshot: true,
+      operatorTeamNicknameSnapshot: true,
+      operatorAdminNoteSnapshot: true,
       stockVersionBefore: true,
       stockVersionAfter: true,
       createdAt: true
@@ -634,6 +674,7 @@ async function listWarehouseStockRecords(db, user, rawInput, options) {
   try {
     await assertWarehouseLedgerMembershipState(db, user);
     const access = await requireProductAccess(db, user);
+    const operatorMembershipsById = await ensureTeamMemberCodes(db, access.team._id);
     const queryHash = buildWarehouseQueryHash(raw, access);
     const input = Object.assign({}, raw, {
       queryHash,
@@ -643,6 +684,8 @@ async function listWarehouseStockRecords(db, user, rawInput, options) {
     const hasMore = documents.length > input.pageSize;
     const page = documents.slice(0, input.pageSize);
     const maps = await loadRecordProductMaps(db, access, page, options);
+    maps.operatorMembershipsById = operatorMembershipsById;
+    maps.canViewAdminNote = ['owner', 'admin'].includes(access.membership.role);
     return {
       items: page.map((record) => presentWarehouseStockRecord(record, maps)),
       nextCursor: hasMore && page.length

@@ -20,6 +20,10 @@ const {
   canRemoveMember
 } = require('../../common/member-utils.js');
 const { getRemainingUses } = require('../../common/invite-utils.js');
+const {
+  assignMembershipCodeInTransaction,
+  ensureTeamMemberCodes
+} = require('../../common/member-identity.js');
 const { buildBootstrapResponse, presentMember, presentMemberOperation } = require('../../common/presenters.js');
 const { getCurrentTeamState, findDeterministicActiveState } = require('../user/user-service.js');
 
@@ -63,6 +67,7 @@ async function listMembers(db, user, rawInput) {
   const input = validateMemberListInput(rawInput);
   try {
     const access = await requireCurrentTeamAccess(db, user);
+    await ensureTeamMemberCodes(db, access.team._id);
     if (input.status && !canViewMemberStatus(access.membership.role, input.status)) {
       throw new ApiError(ERROR_CODES.FORBIDDEN, '当前角色不能查看待审核申请。');
     }
@@ -84,8 +89,8 @@ async function listMembers(db, user, rawInput) {
     const filtered = keyword
       ? members.filter((member) => {
         const searchable = canViewAdminNotes
-          ? `${member.displayName} ${member.adminNote || ''}`
-          : member.displayName;
+          ? `${member.displayName} ${member.memberCode || ''} ${member.adminNote || ''}`
+          : `${member.displayName} ${member.memberCode || ''}`;
         return searchable.toLowerCase().includes(keyword);
       })
       : members;
@@ -279,6 +284,13 @@ async function reviewMember(db, user, rawInput) {
         throw new ApiError(ERROR_CODES.WAREHOUSE_NOT_ACTIVE, '默认仓库不可用。');
       }
       const preserveCurrentContext = await hasValidStoredTeamContext(transaction, targetUser);
+      const identifiedTarget = await assignMembershipCodeInTransaction(
+        transaction,
+        db,
+        owner.team,
+        target,
+        now
+      );
 
       await transaction.collection(COLLECTIONS.TEAM_MEMBERS).doc(target._id).update({
         data: {
@@ -291,6 +303,8 @@ async function reviewMember(db, user, rawInput) {
           reviewRemark: input.remark,
           reviewRequestKey: input.requestKey,
           reviewDecision: input.decision,
+          memberSequence: identifiedTarget.memberSequence,
+          memberCode: identifiedTarget.memberCode,
           removedAt: null,
           removalReason: '',
           updatedAt: now
