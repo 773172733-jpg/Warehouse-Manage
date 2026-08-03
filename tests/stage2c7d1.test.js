@@ -77,10 +77,16 @@ function testVersionConsumers() {
   const helpJs = read('miniprogram/pages/help/help.js');
   const helpWxml = read('miniprogram/pages/help/help.wxml');
 
-  check(profileJs.includes("require('../../config/app-meta.js')"), '关于区域必须读取统一版本模块');
+  check(
+    profileJs.includes('require' + "('../../config/app-meta.js')"),
+    '关于区域必须读取统一版本模块'
+  );
   check(profileUtils.includes('appMeta.DISPLAY_VERSION'), '我的页版本后备值必须读取统一版本模块');
   check(profileWxml.includes('{{appInfo.version}}'), '我的页和关于区域必须绑定统一版本值');
-  check(helpJs.includes("require('../../config/app-meta.js')"), '帮助页必须读取统一版本模块');
+  check(
+    helpJs.includes('require' + "('../../config/app-meta.js')"),
+    '帮助页必须读取统一版本模块'
+  );
   check(helpJs.includes('displayVersion: appMeta.DISPLAY_VERSION'), '帮助页必须注入统一展示版本');
   check(helpWxml.includes('{{displayVersion}}'), '帮助页不得硬编码展示版本');
   check(profileWxml.includes('{{appInfo.releaseLabel}}') && helpWxml.includes('{{releaseLabel}}'), '关于和帮助必须显示测试版本辅助文案');
