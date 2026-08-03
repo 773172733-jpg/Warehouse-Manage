@@ -5,14 +5,11 @@
     <view class="inv-nav-spacer" style="{{navSpacerStyle}}"></view>
     <view class="inv-header">
       <view class="inv-brand">
-        <view class="inv-brand-icon" aria-hidden="true">
-          <view class="inv-brand-roof"></view>
-          <view class="inv-brand-house">
-            <view class="inv-brand-door"></view>
-          </view>
-        </view>
         <view class="inv-brand-copy">
-          <text class="inv-brand-title">口袋仓库Go</text>
+          <view class="inv-brand-title-row">
+            <text class="inv-brand-title">口袋仓库Go</text>
+            <image class="inv-brand-mark" src="/assets/brand/warehouse-go-mark.png" mode="aspectFit"></image>
+          </view>
           <text class="inv-brand-subtitle">轻松管理库存，高效掌控仓库</text>
         </view>
       </view>
@@ -99,25 +96,37 @@
     <block wx:else>
       <view class="inv-summary-grid">
         <view class="inv-summary-card {{selectedStockStatus===''?'inv-summary-card--active':''}}" data-status="" catchtap="onSummaryTap">
-          <view class="inv-summary-icon inv-summary-icon--all"><view class="inv-summary-box"></view></view>
-          <view class="inv-summary-number-row">
-            <text class="inv-summary-number">{{summary.total}}</text><text class="inv-summary-unit">种</text>
+          <view class="inv-summary-icon inv-summary-icon--all">
+            <image class="inv-summary-icon-image" src="/assets/icons/stat-all.png" mode="aspectFit"></image>
           </view>
-          <text class="inv-summary-label">全部产品</text>
+          <view class="inv-summary-copy">
+            <view class="inv-summary-number-row">
+              <text class="inv-summary-number">{{summary.total}}</text><text class="inv-summary-unit">种</text>
+            </view>
+            <text class="inv-summary-label">全部产品</text>
+          </view>
         </view>
         <view class="inv-summary-card {{selectedStockStatus==='low'?'inv-summary-card--active':''}}" data-status="low" catchtap="onSummaryTap">
-          <view class="inv-summary-icon inv-summary-icon--low"><view class="inv-summary-alert">!</view></view>
-          <view class="inv-summary-number-row">
-            <text class="inv-summary-number inv-summary-number--low">{{summary.lowCount}}</text><text class="inv-summary-unit">种</text>
+          <view class="inv-summary-icon inv-summary-icon--low">
+            <image class="inv-summary-icon-image" src="/assets/icons/stat-low.png" mode="aspectFit"></image>
           </view>
-          <text class="inv-summary-label">低库存</text>
+          <view class="inv-summary-copy">
+            <view class="inv-summary-number-row">
+              <text class="inv-summary-number inv-summary-number--low">{{summary.lowCount}}</text><text class="inv-summary-unit">种</text>
+            </view>
+            <text class="inv-summary-label">低库存</text>
+          </view>
         </view>
         <view class="inv-summary-card {{selectedStockStatus==='out'?'inv-summary-card--active':''}}" data-status="out" catchtap="onSummaryTap">
-          <view class="inv-summary-icon inv-summary-icon--out"><view class="inv-summary-empty"></view></view>
-          <view class="inv-summary-number-row">
-            <text class="inv-summary-number inv-summary-number--out">{{summary.outCount}}</text><text class="inv-summary-unit">种</text>
+          <view class="inv-summary-icon inv-summary-icon--out">
+            <image class="inv-summary-icon-image" src="/assets/icons/stat-out.png" mode="aspectFit"></image>
           </view>
-          <text class="inv-summary-label">缺货</text>
+          <view class="inv-summary-copy">
+            <view class="inv-summary-number-row">
+              <text class="inv-summary-number inv-summary-number--out">{{summary.outCount}}</text><text class="inv-summary-unit">种</text>
+            </view>
+            <text class="inv-summary-label">缺货</text>
+          </view>
         </view>
       </view>
 
@@ -226,9 +235,9 @@
 
   <block wx:if="{{canCreateProduct}}">
     <view wx:if="{{hasTeam}}" class="inv-fab" catchtap="onAddTap" aria-role="button" aria-label="新增产品">
-      <view class="inv-fab-arrow inv-fab-arrow--top"></view>
-      <view class="inv-fab-arrow inv-fab-arrow--bottom"></view>
-      <view class="inv-fab-core"><text class="inv-fab-plus">+</text></view>
+      <view class="inv-fab-core">
+        <view class="inv-fab-plus {{fabSpinning?'inv-fab-plus--spinning':''}}"></view>
+      </view>
     </view>
   </block>
 </view>

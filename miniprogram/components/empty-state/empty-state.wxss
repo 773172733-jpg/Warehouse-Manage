@@ -6,14 +6,14 @@
   min-height: 360rpx;
   padding: 32rpx;
   text-align: center;
-  color: #647067;
+  color: #676767;
 }
 
 .empty-mark {
   width: 96rpx;
   height: 96rpx;
   margin-bottom: 24rpx;
-  border: 4rpx solid #DCE4DE;
+  border: 4rpx solid #E0E0E0;
   border-radius: 8rpx;
   background: #FFFFFF;
 }
@@ -22,7 +22,7 @@
   margin-bottom: 12rpx;
   font-size: 32rpx;
   font-weight: 600;
-  color: #1F2A24;
+  color: #1F1F1F;
 }
 
 .empty-description {

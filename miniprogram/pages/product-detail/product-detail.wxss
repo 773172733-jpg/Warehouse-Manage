@@ -6,7 +6,7 @@
   align-items: center;
   box-sizing: content-box;
   padding-left: 0;
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
 }
 .pd-nav-back {
@@ -42,7 +42,7 @@
 
 .pd-page {
   min-height: 100vh;
-  background: #F7F8F7;
+  background: #F7F7F7;
   padding: 0 28rpx;
   padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -63,7 +63,7 @@
   width: 120rpx;
   height: 120rpx;
   border-radius: 24rpx;
-  background: #F7F8F7;
+  background: #F7F7F7;
   margin-right: 24rpx;
 }
 .pd-cover--out { background: #FDF2F2; }
@@ -71,7 +71,7 @@
 .pd-cover-text {
   font-size: 34rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
   text-align: center;
   line-height: 1.3;
 }
@@ -92,7 +92,7 @@
   display: block;
   font-size: 34rpx;
   font-weight: 700;
-  color: #171917;
+  color: #171717;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -106,21 +106,21 @@
 }
 .pd-hero-code {
   font-size: 24rpx;
-  color: #747A76;
+  color: #767676;
 }
 .pd-hero-category {
   padding: 2rpx 14rpx;
   border-radius: 8rpx;
-  background: #F7F8F7;
+  background: #F7F7F7;
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
 }
 .pd-hero-brand {
   padding: 2rpx 14rpx;
   border-radius: 8rpx;
-  background: #EAF6EF;
+  background: #FFF0F1;
   font-size: 22rpx;
-  color: #078B4B;
+  color: #E21D2B;
 }
 
 /* ===== 库存主卡片 ===== */
@@ -133,7 +133,7 @@
   padding: 28rpx 28rpx;
   margin-bottom: 28rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03);
-  border-left: 6rpx solid #078B4B;
+  border-left: 6rpx solid #E21D2B;
 }
 .pd-stock-card--low {
   border-left-color: #E59A23;
@@ -147,7 +147,7 @@
 }
 .pd-stock-label {
   font-size: 24rpx;
-  color: #747A76;
+  color: #767676;
   margin-bottom: 8rpx;
 }
 .pd-stock-value-row {
@@ -157,18 +157,18 @@
 .pd-stock-value {
   font-size: 56rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
   line-height: 1;
 }
 .pd-stock-unit {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   margin-left: 8rpx;
 }
 .pd-stock-sub {
   margin-top: 10rpx;
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
 }
 .pd-stock-right {
   flex-shrink: 0;
@@ -180,8 +180,8 @@
   font-weight: 600;
 }
 .pd-status-badge--normal {
-  background: #EAF6EF;
-  color: #078B4B;
+  background: #E9F6ED;
+  color: #27864A;
 }
 .pd-status-badge--low {
   background: #FFFBF0;
@@ -192,8 +192,8 @@
   color: #D94A45;
 }
 .pd-status-badge--unknown {
-  background: #F2F4F2;
-  color: #747A76;
+  background: #F2F2F2;
+  color: #767676;
 }
 
 /* ===== 通用区域 ===== */
@@ -204,7 +204,7 @@
   display: block;
   font-size: 28rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   margin-bottom: 16rpx;
   padding-left: 4rpx;
 }
@@ -218,7 +218,7 @@
 }
 .pd-desc-text {
   font-size: 26rpx;
-  color: #3A3D3A;
+  color: #333333;
   line-height: 1.7;
 }
 .pd-desc-text--clamped {
@@ -231,7 +231,7 @@
   display: inline-block;
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #078B4B;
+  color: #E21D2B;
   font-weight: 600;
 }
 .pd-desc-empty {
@@ -240,7 +240,7 @@
   padding: 32rpx 24rpx;
   text-align: center;
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03);
 }
 
@@ -256,19 +256,19 @@
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #F2F4F2;
+  border-bottom: 1rpx solid #F2F2F2;
 }
 .pd-info-row:last-child {
   border-bottom: 0;
 }
 .pd-info-key {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   flex-shrink: 0;
 }
 .pd-info-val {
   font-size: 26rpx;
-  color: #171917;
+  color: #171717;
   text-align: right;
   max-width: 60%;
   overflow: hidden;
@@ -287,7 +287,7 @@
   display: flex;
   align-items: center;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #F2F4F2;
+  border-bottom: 1rpx solid #F2F2F2;
 }
 .pd-record-item:last-child {
   border-bottom: 0;
@@ -300,15 +300,18 @@
   width: 52rpx;
   height: 52rpx;
   border-radius: 50%;
-  background: #F7F8F7;
+  background: #F7F7F7;
   margin-right: 18rpx;
 }
-.pd-record-icon--in { background: #EAF6EF; }
+.pd-record-icon--in { background: #E9F6ED; }
 .pd-record-icon--out { background: #FDF2F2; }
 .pd-record-sign {
   font-size: 32rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
+}
+.pd-record-icon--in .pd-record-sign {
+  color: #27864A;
 }
 .pd-record-icon--out .pd-record-sign {
   color: #D94A45;
@@ -321,13 +324,13 @@
   display: block;
   font-size: 26rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
 }
 .pd-record-qty {
   font-size: 24rpx;
   margin-top: 2rpx;
 }
-.text--primary { color: #078B4B; }
+.text--primary { color: #E21D2B; }
 .text--danger { color: #D94A45; }
 .pd-record-extra {
   flex-shrink: 0;
@@ -337,12 +340,12 @@
 .pd-record-time {
   display: block;
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
 }
 .pd-record-operator {
   display: block;
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
   margin-top: 2rpx;
 }
 .pd-records-empty {
@@ -351,7 +354,7 @@
   padding: 32rpx 24rpx;
   text-align: center;
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03);
 }
 .pd-records-entry {
@@ -364,22 +367,22 @@
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03);
 }
 .pd-records-entry:active {
-  background: #F2F7F4;
+  background: #FFF5F5;
 }
 .pd-records-entry-title {
   display: block;
-  color: #171917;
+  color: #171717;
   font-size: 27rpx;
   font-weight: 600;
 }
 .pd-records-entry-sub {
   display: block;
   margin-top: 6rpx;
-  color: #747A76;
+  color: #767676;
   font-size: 22rpx;
 }
 .pd-records-entry-arrow {
-  color: #078B4B;
+  color: #E21D2B;
   font-size: 46rpx;
   line-height: 1;
 }
@@ -401,7 +404,7 @@
   padding: 16rpx 28rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.96);
-  border-top: 1rpx solid #E7EBE8;
+  border-top: 1rpx solid #E8E8E8;
 }
 .pd-action-btn {
   flex: 1;
@@ -414,20 +417,20 @@
   justify-content: center;
 }
 .pd-action-btn--primary {
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
 }
 .pd-action-btn--primary:active {
-  background: #06713E;
+  background: #B3131D;
 }
 .pd-action-btn--outline {
   background: #FFFFFF;
-  color: #078B4B;
-  border: 2rpx solid #078B4B;
+  color: #E21D2B;
+  border: 2rpx solid #E21D2B;
   box-sizing: border-box;
 }
 .pd-action-btn--outline:active {
-  background: #EAF6EF;
+  background: #FFF0F1;
 }
 .pd-action-btn--disabled {
   opacity: 0.55;
@@ -445,18 +448,18 @@
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  background: #F2F4F2;
+  background: #F2F2F2;
   margin-bottom: 28rpx;
 }
 .pd-notfound-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   margin-bottom: 12rpx;
 }
 .pd-notfound-desc {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   text-align: center;
   line-height: 1.6;
   margin-bottom: 32rpx;
@@ -468,11 +471,11 @@
   height: 80rpx;
   padding: 0 48rpx;
   border-radius: 26rpx;
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
 }
 .pd-notfound-btn:active {
-  background: #06713E;
+  background: #B3131D;
 }

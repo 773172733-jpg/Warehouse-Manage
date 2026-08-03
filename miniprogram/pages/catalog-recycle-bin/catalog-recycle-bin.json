@@ -1,9 +1,9 @@
 {
   "navigationBarTitleText": "共享目录回收站",
-  "navigationBarBackgroundColor": "#078B4B",
-  "navigationBarTextStyle": "white",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
   "enablePullDownRefresh": true,
-  "backgroundColor": "#F7F8F7",
+  "backgroundColor": "#F7F7F7",
   "onReachBottomDistance": 120,
   "usingComponents": {
     "empty-state": "/components/empty-state/empty-state",

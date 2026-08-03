@@ -18,15 +18,15 @@
   ],
   "window": {
     "navigationBarTitleText": "口袋仓库Go",
-    "navigationBarBackgroundColor": "#078B4B",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#F7F8F7"
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F7F7"
   },
   "tabBar": {
     "color": "#7A7A7A",
-    "selectedColor": "#078B4B",
+    "selectedColor": "#E21D2B",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/inventory/inventory",
@@ -36,7 +36,7 @@
       },
       {
         "pagePath": "pages/records/records",
-        "text": "记录",
+        "text": "出入库",
         "iconPath": "assets/tabbar/records.png",
         "selectedIconPath": "assets/tabbar/records-active.png"
       },

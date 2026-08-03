@@ -4,15 +4,15 @@
   align-items: center;
   justify-content: center;
   min-height: 320rpx;
-  color: #647067;
+  color: #676767;
 }
 
 .spinner {
   width: 48rpx;
   height: 48rpx;
   margin-bottom: 20rpx;
-  border: 6rpx solid #DCE4DE;
-  border-top-color: #078B4B;
+  border: 6rpx solid #E0E0E0;
+  border-top-color: #E21D2B;
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }

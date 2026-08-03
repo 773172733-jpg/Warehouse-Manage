@@ -1,8 +1,8 @@
-/* 轻仓 · 全局样式基础 */
+/* 口袋仓库Go · 红黑白全局视觉基础 */
 page {
   min-height: 100%;
-  background: #F7F8F7;
-  color: #171917;
+  background: #F7F7F7;
+  color: #171717;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
@@ -18,7 +18,7 @@ page {
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  background: #F2F4F2;
+  background: #F2F2F2;
   margin-bottom: 28rpx;
   position: relative;
 }
@@ -31,17 +31,17 @@ page {
   width: 48rpx;
   height: 48rpx;
   border-radius: 6rpx;
-  background: #D8DCD8;
+  background: #D8D8D8;
 }
 .empty-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   margin-bottom: 12rpx;
 }
 .empty-description {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   text-align: center;
   line-height: 1.6;
 }

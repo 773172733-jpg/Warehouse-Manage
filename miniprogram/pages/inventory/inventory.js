@@ -7,6 +7,7 @@ const avatarCatalog = require('../../constants/member-avatars.js');
 const memberGroup = require('./inventory-members.js');
 
 const EMPTY_SUMMARY = { total: 0, lowCount: 0, outCount: 0 };
+const FAB_ANIMATION_MS = 540;
 const STOCK_FILTERS = [
   { value: '', label: '全部' },
   { value: 'normal', label: '正常' },
@@ -53,6 +54,7 @@ Page({
     placeholder: '搜索产品名称、型号或编码',
     searchFocused: false,
     scanning: false,
+    fabSpinning: false,
     canCreateProduct: false,
     hasTeam: false,
     noTeam: false,
@@ -66,6 +68,7 @@ Page({
   onLoad() {
     this.pageActive = true;
     this.searchTimer = null;
+    this.fabTimer = null;
     this.queryVersion = 0;
     this.memberRequestVersion = 0;
     this.preparingPromise = null;
@@ -100,6 +103,10 @@ Page({
     if (this.searchTimer) {
       clearTimeout(this.searchTimer);
       this.searchTimer = null;
+    }
+    if (this.fabTimer) {
+      clearTimeout(this.fabTimer);
+      this.fabTimer = null;
     }
   },
 
@@ -504,6 +511,17 @@ Page({
       wx.showToast({ title: '你没有创建产品的权限', icon: 'none', duration: 2000 });
       return;
     }
+    if (this.fabTimer || this.data.fabSpinning) return;
+    this.safeSetData({ fabSpinning: true });
+    this.fabTimer = setTimeout(() => {
+      this.fabTimer = null;
+      if (!this.pageActive) return;
+      this.safeSetData({ fabSpinning: false });
+      this.openCreateProduct();
+    }, FAB_ANIMATION_MS);
+  },
+
+  openCreateProduct() {
     this.awaitingCreateReturn = true;
     wx.navigateTo({
       url: '/pages/product-edit/product-edit?mode=create',

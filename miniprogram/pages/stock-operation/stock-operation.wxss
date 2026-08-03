@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   box-sizing: content-box;
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
 }
 .so-nav-back {
@@ -42,7 +42,7 @@
 /* ===== 页面容器 ===== */
 .so-page {
   min-height: 100vh;
-  background: #F7F8F7;
+  background: #F7F7F7;
   padding: 0 28rpx;
   padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -73,12 +73,12 @@
 .so-error-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   margin-bottom: 12rpx;
 }
 .so-error-desc {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   text-align: center;
   line-height: 1.6;
   margin-bottom: 32rpx;
@@ -90,13 +90,13 @@
   height: 80rpx;
   padding: 0 48rpx;
   border-radius: 26rpx;
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
 }
 .so-error-btn:active {
-  background: #06713E;
+  background: #B3131D;
 }
 
 /* ===== 产品摘要卡片 ===== */
@@ -117,7 +117,7 @@
   width: 100rpx;
   height: 100rpx;
   border-radius: 20rpx;
-  background: #F7F8F7;
+  background: #F7F7F7;
   margin-right: 20rpx;
 }
 .so-prod-cover--out { background: #FDF2F2; }
@@ -125,7 +125,7 @@
 .so-prod-cover-text {
   font-size: 30rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
   text-align: center;
 }
 .so-prod-cover-emoji {
@@ -145,7 +145,7 @@
   display: block;
   font-size: 28rpx;
   font-weight: 700;
-  color: #171917;
+  color: #171717;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -158,14 +158,14 @@
 }
 .so-prod-code {
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
 }
 .so-prod-cat {
   padding: 2rpx 12rpx;
   border-radius: 8rpx;
-  background: #F7F8F7;
+  background: #F7F7F7;
   font-size: 20rpx;
-  color: #747A76;
+  color: #767676;
 }
 .so-prod-stock-row {
   display: flex;
@@ -174,18 +174,18 @@
 }
 .so-prod-stock-label {
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
   margin-right: 10rpx;
 }
 .so-prod-stock-value {
   font-size: 32rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
   line-height: 1;
 }
 .so-prod-stock-unit {
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
   margin-left: 4rpx;
 }
 .so-stock-tag {
@@ -232,7 +232,7 @@
   display: block;
   font-size: 28rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   margin-bottom: 16rpx;
   padding-left: 4rpx;
 }
@@ -248,7 +248,7 @@
   display: block;
   font-size: 26rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   margin-bottom: 12rpx;
   padding-left: 4rpx;
 }
@@ -271,9 +271,9 @@
   padding: 0 24rpx;
   background: #FFFFFF;
   border-radius: 16rpx;
-  border: 2rpx solid #E7EBE8;
+  border: 2rpx solid #E8E8E8;
   font-size: 28rpx;
-  color: #171917;
+  color: #171717;
   box-sizing: border-box;
 }
 .so-input--mt {
@@ -295,18 +295,18 @@
   height: 80rpx;
   border-radius: 16rpx;
   background: #FFFFFF;
-  border: 2rpx solid #078B4B;
+  border: 2rpx solid #E21D2B;
   font-size: 36rpx;
   font-weight: 600;
-  color: #078B4B;
+  color: #E21D2B;
   box-sizing: border-box;
 }
 .so-number-btn:active {
-  background: #EAF6EF;
+  background: #FFF0F1;
 }
 .so-number-btn--disabled {
-  border-color: #E7EBE8;
-  color: #B6BAB7;
+  border-color: #E8E8E8;
+  color: #B8B8B8;
 }
 .so-number-input {
   flex: 1;
@@ -314,10 +314,10 @@
   padding: 0 24rpx;
   background: #FFFFFF;
   border-radius: 16rpx;
-  border: 2rpx solid #E7EBE8;
+  border: 2rpx solid #E8E8E8;
   font-size: 32rpx;
   font-weight: 600;
-  color: #171917;
+  color: #171717;
   text-align: center;
   box-sizing: border-box;
 }
@@ -331,18 +331,18 @@
   align-items: baseline;
   justify-content: center;
   height: 80rpx;
-  background: #F7F8F7;
+  background: #F7F7F7;
   border-radius: 16rpx;
   padding: 0 24rpx;
 }
 .so-stock-display-value {
   font-size: 36rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
 }
 .so-stock-display-unit {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
   margin-left: 8rpx;
 }
 
@@ -359,7 +359,7 @@
 }
 .so-delta-label {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
 }
 .so-delta-value-row {
   display: flex;
@@ -368,7 +368,7 @@
 .so-delta-plus {
   font-size: 32rpx;
   font-weight: 700;
-  color: #078B4B;
+  color: #E21D2B;
 }
 .so-delta-minus {
   font-size: 32rpx;
@@ -377,11 +377,11 @@
 }
 .so-delta-zero {
   font-size: 26rpx;
-  color: #B6BAB7;
+  color: #B8B8B8;
 }
 .so-delta-unit {
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
   margin-left: 4rpx;
 }
 
@@ -398,14 +398,14 @@
   padding: 0 22rpx;
   border-radius: 30rpx;
   background: #FFFFFF;
-  border: 2rpx solid #E7EBE8;
+  border: 2rpx solid #E8E8E8;
   font-size: 24rpx;
-  color: #747A76;
+  color: #767676;
 }
 .so-reason-chip--active {
-  background: #EAF6EF;
-  border-color: #078B4B;
-  color: #078B4B;
+  background: #FFF0F1;
+  border-color: #E21D2B;
+  color: #E21D2B;
   font-weight: 600;
 }
 
@@ -415,7 +415,7 @@
   border-radius: 16rpx;
   padding: 20rpx 24rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03);
-  border-left: 5rpx solid #078B4B;
+  border-left: 5rpx solid #E21D2B;
 }
 .so-preview-card--danger {
   border-left-color: #D94A45;
@@ -431,19 +431,19 @@
 }
 .so-preview-divider {
   height: 1rpx;
-  background: #F2F4F2;
+  background: #F2F2F2;
   margin: 6rpx 0;
 }
 .so-preview-arrow {
   padding: 0 4rpx;
   font-size: 24rpx;
   line-height: 1;
-  color: #B6BAB7;
+  color: #B8B8B8;
   text-align: right;
 }
 .so-preview-label {
   font-size: 26rpx;
-  color: #747A76;
+  color: #767676;
 }
 .so-preview-value-row {
   display: flex;
@@ -457,21 +457,21 @@
 .so-preview-before {
   font-size: 30rpx;
   font-weight: 600;
-  color: #747A76;
+  color: #767676;
 }
-.so-preview-value--primary { color: #078B4B; }
+.so-preview-value--primary { color: #E21D2B; }
 .so-preview-value--warning { color: #E59A23; }
 .so-preview-value--danger  { color: #D94A45; }
 .so-preview-unit {
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
   margin-left: 6rpx;
 }
 .so-preview-status {
   font-size: 26rpx;
   font-weight: 600;
 }
-.so-preview-status--primary { color: #078B4B; }
+.so-preview-status--primary { color: #E21D2B; }
 .so-preview-status--warning { color: #E59A23; }
 .so-preview-status--danger  { color: #D94A45; }
 
@@ -482,9 +482,9 @@
   padding: 20rpx 24rpx;
   background: #FFFFFF;
   border-radius: 16rpx;
-  border: 2rpx solid #E7EBE8;
+  border: 2rpx solid #E8E8E8;
   font-size: 28rpx;
-  color: #171917;
+  color: #171717;
   box-sizing: border-box;
   line-height: 1.6;
 }
@@ -492,7 +492,7 @@
   display: block;
   text-align: right;
   font-size: 22rpx;
-  color: #747A76;
+  color: #767676;
   margin-top: 8rpx;
   padding-right: 4rpx;
 }
@@ -513,7 +513,7 @@
   padding: 16rpx 28rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.96);
-  border-top: 1rpx solid #E7EBE8;
+  border-top: 1rpx solid #E8E8E8;
 }
 .so-action-btn {
   flex: 1;
@@ -526,13 +526,13 @@
   justify-content: center;
 }
 .so-action-btn--primary {
-  background: #078B4B;
+  background: #E21D2B;
   color: #FFFFFF;
 }
 .so-action-btn--primary:active {
-  background: #06713E;
+  background: #B3131D;
 }
 .so-action-btn--disabled {
-  background: #B6BAB7;
+  background: #B8B8B8;
   color: #FFFFFF;
 }

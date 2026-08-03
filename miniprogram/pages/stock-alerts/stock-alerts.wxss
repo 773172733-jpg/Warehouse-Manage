@@ -4,7 +4,7 @@
   box-sizing: border-box;
   background:
     radial-gradient(circle at 92% 2%, rgba(229, 154, 35, 0.14), transparent 28%),
-    linear-gradient(180deg, #F5F8F5 0%, #F8F8F6 100%);
+    linear-gradient(180deg, #F7F7F7 0%, #F8F8F6 100%);
 }
 
 .alerts-hero {
@@ -31,14 +31,14 @@
 
 .alerts-eyebrow {
   margin-bottom: 8rpx;
-  color: #078B4B;
+  color: #E21D2B;
   font-size: 22rpx;
   font-weight: 600;
   letter-spacing: 2rpx;
 }
 
 .alerts-title {
-  color: #17221B;
+  color: #171717;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1.2;
@@ -47,7 +47,7 @@
 .alerts-subtitle {
   max-width: 430rpx;
   margin-top: 10rpx;
-  color: #737C76;
+  color: #767676;
   font-size: 22rpx;
   line-height: 1.5;
 }
@@ -64,7 +64,7 @@
 }
 
 .alerts-overview-value {
-  color: #078B4B;
+  color: #E21D2B;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1;
@@ -72,14 +72,14 @@
 
 .alerts-overview-label {
   margin-top: 8rpx;
-  color: #778079;
+  color: #767676;
   font-size: 18rpx;
 }
 
 .alerts-filter-panel {
   padding: 18rpx;
   margin-bottom: 24rpx;
-  border: 1rpx solid #E5EAE6;
+  border: 1rpx solid #E8E8E8;
   border-radius: 24rpx;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 8rpx 30rpx rgba(34, 51, 40, 0.05);
@@ -91,7 +91,7 @@
   gap: 10rpx;
   padding: 6rpx;
   border-radius: 16rpx;
-  background: #EEF1EF;
+  background: #F0F0F0;
 }
 
 .alerts-status-tab {
@@ -100,7 +100,7 @@
   justify-content: center;
   height: 64rpx;
   border-radius: 12rpx;
-  color: #68706B;
+  color: #767676;
   font-size: 24rpx;
   font-weight: 600;
 }
@@ -123,14 +123,14 @@
   height: 82rpx;
   padding: 0 20rpx;
   margin-top: 16rpx;
-  border: 2rpx solid #E5EAE6;
+  border: 2rpx solid #E8E8E8;
   border-radius: 18rpx;
-  background: #FAFBFA;
+  background: #FAFAFA;
   box-sizing: border-box;
 }
 
 .alerts-search--focused {
-  border-color: #078B4B;
+  border-color: #E21D2B;
   background: #FFFFFF;
 }
 
@@ -160,7 +160,7 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  color: #17221B;
+  color: #171717;
   font-size: 26rpx;
 }
 
@@ -171,8 +171,8 @@
   width: 38rpx;
   height: 38rpx;
   border-radius: 50%;
-  color: #69716C;
-  background: #E8ECE9;
+  color: #767676;
+  background: #ECECEC;
   font-size: 28rpx;
   line-height: 1;
 }
@@ -190,17 +190,17 @@
   height: 52rpx;
   padding: 0 24rpx;
   margin-right: 12rpx;
-  border: 1rpx solid #E2E7E3;
+  border: 1rpx solid #E5E5E5;
   border-radius: 999rpx;
-  color: #737B75;
+  color: #767676;
   background: #FFFFFF;
   font-size: 22rpx;
 }
 
 .alerts-category--active {
-  border-color: #078B4B;
-  color: #078B4B;
-  background: #EAF6EF;
+  border-color: #E21D2B;
+  color: #E21D2B;
+  background: #FFF0F1;
   font-weight: 600;
 }
 
@@ -213,7 +213,7 @@
   padding: 24rpx;
   margin-bottom: 18rpx;
   overflow: hidden;
-  border: 1rpx solid #E4E9E5;
+  border: 1rpx solid #E8E8E8;
   border-radius: 24rpx;
   background: #FFFFFF;
   box-shadow: 0 5rpx 22rpx rgba(25, 42, 31, 0.05);
@@ -255,7 +255,7 @@
   margin-right: 20rpx;
   overflow: hidden;
   border-radius: 20rpx;
-  background: #F0F3F1;
+  background: #F2F2F2;
 }
 
 .alert-cover-image {
@@ -270,7 +270,7 @@
 
 .alert-cover-text {
   max-width: 82rpx;
-  color: #078B4B;
+  color: #E21D2B;
   font-size: 27rpx;
   font-weight: 800;
   text-align: center;
@@ -296,7 +296,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #17221B;
+  color: #171717;
   font-size: 29rpx;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -325,7 +325,7 @@
 .alert-code {
   margin-top: 8rpx;
   overflow: hidden;
-  color: #69726C;
+  color: #767676;
   font-size: 22rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -339,15 +339,15 @@
   flex-shrink: 0;
   padding: 3rpx 12rpx;
   border-radius: 7rpx;
-  color: #55705F;
-  background: #EEF5F0;
+  color: #5F5F5F;
+  background: #F2F2F2;
   font-size: 18rpx;
 }
 
 .alert-updated {
   margin-left: 12rpx;
   overflow: hidden;
-  color: #929993;
+  color: #929292;
   font-size: 18rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -360,7 +360,7 @@
   padding: 20rpx;
   margin-top: 20rpx;
   border-radius: 18rpx;
-  background: #F7F9F7;
+  background: #F7F7F7;
 }
 
 .alert-stock-cell {
@@ -369,19 +369,19 @@
 
 .alert-stock-label {
   margin-bottom: 8rpx;
-  color: #7A827C;
+  color: #767676;
   font-size: 20rpx;
 }
 
 .alert-stock-divider {
   width: 1rpx;
   height: 58rpx;
-  background: #DDE3DF;
+  background: #E1E1E1;
 }
 
 .alert-stock-value {
   display: inline;
-  color: #243028;
+  color: #171717;
   font-size: 36rpx;
   font-weight: 800;
   line-height: 1;
@@ -398,7 +398,7 @@
 .alert-stock-unit {
   display: inline;
   margin-left: 5rpx;
-  color: #7C847E;
+  color: #767676;
   font-size: 20rpx;
 }
 
@@ -411,7 +411,7 @@
   flex: 1;
   min-width: 0;
   margin-right: 16rpx;
-  color: #6B736D;
+  color: #767676;
   font-size: 21rpx;
   line-height: 1.45;
 }
@@ -421,24 +421,24 @@
   padding: 13rpx 26rpx;
   border-radius: 14rpx;
   color: #FFFFFF;
-  background: #078B4B;
+  background: #E21D2B;
   font-size: 22rpx;
   font-weight: 700;
 }
 
 .alert-inbound:active {
-  background: #06713E;
+  background: #B3131D;
 }
 
 .alert-readonly {
   flex-shrink: 0;
-  color: #929993;
+  color: #929292;
   font-size: 20rpx;
 }
 
 .alerts-footer {
   padding: 24rpx 10rpx;
-  color: #848B86;
+  color: #8A8A8A;
   font-size: 21rpx;
   text-align: center;
 }
