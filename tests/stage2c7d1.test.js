@@ -39,11 +39,11 @@ function countOccurrences(source, text) {
 
 function testUnifiedMetadata() {
   equal(appMeta.APP_NAME, '口袋仓库Go', 'APP_NAME必须统一为口袋仓库Go');
-  equal(appMeta.DISPLAY_VERSION, 'V1.0 Beta', 'DISPLAY_VERSION必须统一为V1.0 Beta');
+  equal(appMeta.DISPLAY_VERSION, 'V1.0.4', 'DISPLAY_VERSION必须统一为V1.0.4');
   equal(appMeta.RELEASE_CHANNEL, 'beta', 'RELEASE_CHANNEL必须统一为beta');
 
   const frontendFiles = walk('miniprogram').filter((file) => /\.(js|json|wxml|wxss)$/.test(file));
-  const versionFiles = frontendFiles.filter((file) => read(file).includes('V1.0 Beta'));
+  const versionFiles = frontendFiles.filter((file) => read(file).includes('V1.0.4'));
   equal(versionFiles, ['miniprogram/config/app-meta.js'], '展示版本只能在统一模块中硬编码一次');
   const frontendSource = frontendFiles.map(read).join('\n');
   check(!/V1\.0\s+bate/i.test(frontendSource), '不得出现V1.0 bate错误拼写');
