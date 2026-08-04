@@ -7,8 +7,8 @@
       <view class="inv-brand">
         <view class="inv-brand-copy">
           <view class="inv-brand-title-row">
-            <text class="inv-brand-title">口袋仓库Go</text>
-            <image class="inv-brand-mark" src="/assets/brand/warehouse-go-mark.png" mode="aspectFit"></image>
+            <text class="inv-brand-title">口袋仓库</text>
+            <text class="inv-brand-title inv-brand-go">Go</text>
           </view>
           <text class="inv-brand-subtitle">轻松管理库存，高效掌控仓库</text>
         </view>

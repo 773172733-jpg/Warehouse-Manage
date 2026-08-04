@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const createUtils = require('../miniprogram/pages/product-edit/product-create-utils.js');
 const productService = require('../miniprogram/services/product-service.js');
+const productView = require('../miniprogram/utils/product-view.js');
 
 function createForm(overrides = {}) {
   return Object.assign({
@@ -19,7 +20,7 @@ function createForm(overrides = {}) {
     brand: ' 轻仓 ',
     specification: ' 12 mm ',
     description: ' 常用工具 ',
-    keywords: '不得提交',
+    keywords: ' 纯白,哑光 ',
     stock: '8',
     minStock: '5',
     lowStockEnabled: true
@@ -75,6 +76,7 @@ function testPayloadMappingAndValidation() {
     brand: '轻仓',
     specification: '12 mm',
     description: '常用工具',
+    keywords: '纯白,哑光',
     minStock: 5,
     initialStock: 8,
     coverType: 'text',
@@ -86,7 +88,7 @@ function testPayloadMappingAndValidation() {
   const forbidden = [
     'teamId', 'warehouseId', 'userId', 'openId', 'role', 'createdBy', 'updatedBy',
     'stock', 'stockStatus', 'stockVersion', 'version', 'normalizedName',
-    'normalizedCode', 'searchKeywords', 'productId', 'warehouseProductId', 'keywords'
+    'normalizedCode', 'searchKeywords', 'productId', 'warehouseProductId'
   ];
   forbidden.forEach((field) => {
     assert.strictEqual(Object.prototype.hasOwnProperty.call(payload, field), false, field);
@@ -263,6 +265,10 @@ function testStaticBoundaries() {
     path.join(root, 'miniprogram/pages/inventory/inventory.wxml'),
     'utf8'
   );
+  const markup = fs.readFileSync(
+    path.join(root, 'miniprogram/pages/product-edit/product-edit.wxml'),
+    'utf8'
+  );
   const combined = `${pageSource}\n${helperSource}`;
   assert.strictEqual(pageSource.includes('productService.createProduct(payload)'), true);
   assert.strictEqual(pageSource.includes("wx.switchTab({ url: ROUTES.INVENTORY })"), true);
@@ -275,6 +281,13 @@ function testStaticBoundaries() {
   assert.strictEqual(combined.includes('console.info'), false);
   assert.strictEqual(combined.includes('console.error'), false);
   assert.strictEqual(inventorySource.includes('wx:if="{{canCreateProduct}}"'), true);
+  assert.ok(pageSource.includes('productView.PRODUCT_CATEGORIES.slice(1)'));
+  assert.ok(markup.includes('产品编号/色号'));
+  assert.ok(markup.includes('placeholder="选填,例如色号GZ-800-H"'));
+  assert.deepStrictEqual(productView.PRODUCT_CATEGORIES, [
+    '全部', '瓷砖', '岩板', '工具', '辅材', '五金', '耗材', '办公用品',
+    '家具', '食品', '数码', '洁具', '灯具', '木材', '石材', '玩具', '其他'
+  ]);
 }
 
 async function run() {

@@ -42,6 +42,9 @@ function matchesValue(actual, expected) {
   if (expected && expected.__operation === 'lt') return actual < expected.value;
   if (expected && expected.__operation === 'eq') return actual === expected.value;
   if (expected && expected.__operation === 'in') return expected.value.includes(actual);
+  if (expected && expected.__operation === 'regexp') {
+    return typeof actual === 'string' && actual.includes(expected.value.regexp);
+  }
   if (Array.isArray(actual)) return actual.includes(expected);
   return actual === expected;
 }
@@ -141,11 +144,63 @@ function createFixture(role = 'owner') {
     specification: '',
     searchKeywords: ['ra1809100']
   });
+  const chineseSingle = createProduct('product_search_cn_single', {
+    name: '清风利群香烟',
+    normalizedName: '清风利群香烟',
+    productCode: 'CIG-001',
+    normalizedCode: 'cig-001',
+    specification: '',
+    searchKeywords: ['清风利群香烟']
+  });
+  const mixedModel = createProduct('product_search_mixed_model', {
+    name: 'HA16121050',
+    normalizedName: 'ha16121050',
+    productCode: '',
+    normalizedCode: '',
+    specification: '',
+    keywords: '纯白',
+    searchKeywords: ['ha16121050']
+  });
+  const njzModel = createProduct('product_search_njz_model', {
+    name: 'NJZ1206010Y',
+    normalizedName: 'njz1206010y',
+    productCode: '',
+    normalizedCode: '',
+    specification: '',
+    searchKeywords: ['njz1206010y']
+  });
+  const paperProduct = createProduct('product_search_paper_single', {
+    name: '纸巾纸盒',
+    normalizedName: '纸巾纸盒',
+    productCode: 'PAPER-001',
+    normalizedCode: 'paper-001',
+    searchKeywords: ['纸巾纸盒']
+  });
+  const foodProduct = createProduct('product_search_food_single', {
+    name: '康师傅红烧牛肉面一箱',
+    normalizedName: '康师傅红烧牛肉面一箱',
+    productCode: 'FOOD-001',
+    normalizedCode: 'food-001',
+    category: '食品',
+    searchKeywords: ['康师傅红烧牛肉面一箱']
+  });
   const foreign = createProduct('product_search_foreign', {
     teamId: OTHER_TEAM_ID,
     name: '其他团队产品'
   });
-  const allProducts = [first, second, chinese, specification, namedModel, foreign];
+  const allProducts = [
+    first,
+    second,
+    chinese,
+    specification,
+    namedModel,
+    chineseSingle,
+    mixedModel,
+    njzModel,
+    paperProduct,
+    foodProduct,
+    foreign
+  ];
   const now = Date.UTC(2026, 6, 18, 10, 0, 0);
   const warehouseProducts = [
     createWarehouseProduct('warehouse_product_ra_001', first, new Date(now + 5000)),
@@ -160,6 +215,11 @@ function createFixture(role = 'owner') {
     }),
     createWarehouseProduct('warehouse_product_spec_1', specification, new Date(now + 2000)),
     createWarehouseProduct('warehouse_product_name_1', namedModel, new Date(now + 1500)),
+    createWarehouseProduct('warehouse_product_cn_single', chineseSingle, new Date(now + 1400)),
+    createWarehouseProduct('warehouse_product_mixed', mixedModel, new Date(now + 1300)),
+    createWarehouseProduct('warehouse_product_njz', njzModel, new Date(now + 1250)),
+    createWarehouseProduct('warehouse_product_paper', paperProduct, new Date(now + 1200)),
+    createWarehouseProduct('warehouse_product_food', foodProduct, new Date(now + 1100)),
     createWarehouseProduct('warehouse_product_other_wh', first, new Date(now + 1000), {
       warehouseId: OTHER_WAREHOUSE_ID
     }),
@@ -204,6 +264,7 @@ function createFixture(role = 'owner') {
     in: (value) => operation('in', value),
     or: (branches) => ({ __operation: 'or', branches })
   };
+  const databaseRegExp = (options) => operation('regexp', options);
 
   function collection(name) {
     const store = documents[name] || new Map();
@@ -256,7 +317,7 @@ function createFixture(role = 'owner') {
   }
 
   return {
-    db: { command, collection },
+    db: { command, collection, RegExp: databaseRegExp },
     user: documents.users.get(USER_ID),
     documents,
     queryCalls
@@ -300,10 +361,49 @@ function testNormalizationAndTokens() {
   assert.ok(keywords.includes('工业 扳手'));
   assert.ok(keywords.includes('工业扳手'));
   assert.ok(keywords.includes('业扳'));
+  assert.ok(keywords.includes('业'));
   assert.ok(keywords.includes('spec1809010'));
   assert.ok(keywords.length <= SEARCH_KEYWORD_LIMIT);
   assert.strictEqual(SEARCH_FRAGMENT_MAX_LENGTH, 20);
   assert.strictEqual(SEARCH_FRAGMENT_LIMIT_PER_FIELD, 40);
+
+  const requestedKeywords = buildSearchKeywords({
+    name: '清风利群香烟',
+    productCode: '卫HA16121050',
+    keywords: '纯白'
+  });
+  ['清', '风', '利', '群', '香', '烟', '卫', '161', '1612', '纯白'].forEach((token) => {
+    assert.ok(requestedKeywords.includes(token), token);
+  });
+  ['h', 'ha', '1', '16'].forEach((token) => {
+    assert.strictEqual(requestedKeywords.includes(token), false, token);
+  });
+
+  const modelKeywords = buildSearchKeywords({ name: 'NJZ1206010Y' });
+  ['n', 'nj', 'njz', 'njz1', 'njz120', '120', '206', '010', '1206'].forEach((token) => {
+    assert.ok(modelKeywords.includes(token), token);
+  });
+  ['j', 'jz', '1', '12'].forEach((token) => {
+    assert.strictEqual(modelKeywords.includes(token), false, token);
+  });
+
+  const mixedTextKeywords = buildSearchKeywords({ name: 'RA土豆块' });
+  ['r', 'ra', '土', '豆', '块', '土豆', '豆块', '土豆块'].forEach((token) => {
+    assert.ok(mixedTextKeywords.includes(token), token);
+  });
+  assert.strictEqual(mixedTextKeywords.includes('a'), false);
+
+  const chineseProductKeywords = buildSearchKeywords({
+    name: '康师傅红烧牛肉面',
+    productCode: 'FOOD-001',
+    category: '食品'
+  });
+  ['康', '师', '傅', '红', '烧', '牛', '肉', '面'].forEach((token) => {
+    assert.ok(chineseProductKeywords.includes(token), token);
+  });
+  const tissueKeywords = buildSearchKeywords({ name: '纸巾' });
+  assert.ok(tissueKeywords.includes('纸'));
+  assert.ok(tissueKeywords.includes('巾'));
 }
 
 function testQueryShape() {
@@ -318,7 +418,8 @@ function testQueryShape() {
     gte: (value) => operation('gte', value),
     lt: (value) => operation('lt', value),
     eq: (value) => operation('eq', value),
-    or: (branches) => ({ __operation: 'or', branches })
+    or: (branches) => ({ __operation: 'or', branches }),
+    RegExp: (options) => operation('regexp', options)
   };
   const where = buildProductListWhere(command, input, {
     team: { _id: TEAM_ID },
@@ -333,6 +434,22 @@ function testQueryShape() {
       branch.stockStatus === 'low';
   }));
   assert.ok(where.branches.some((branch) => branch.searchKeywordsSnapshot === 'ra180'));
+  assert.ok(where.branches.some((branch) => branch.normalizedCodeSnapshot));
+  assert.ok(where.branches.some((branch) => branch.normalizedNameSnapshot));
+
+  const chineseInput = validateProductListInput({ keyword: '盒' });
+  const chineseWhere = buildProductListWhere(command, chineseInput, {
+    team: { _id: TEAM_ID },
+    warehouse: { _id: WAREHOUSE_ID }
+  });
+  assert.ok(chineseWhere.branches.some((branch) => branch.searchKeywordsSnapshot === '盒'));
+
+  const shortNumericInput = validateProductListInput({ keyword: '12' });
+  const shortNumericWhere = buildProductListWhere(command, shortNumericInput, {
+    team: { _id: TEAM_ID },
+    warehouse: { _id: WAREHOUSE_ID }
+  });
+  assert.strictEqual(shortNumericWhere._id, '');
 }
 
 async function rebuildAll(fixture, pageSize = 2) {
@@ -348,8 +465,34 @@ async function rebuildAll(fixture, pageSize = 2) {
 
 async function testHistoricalRebuildAndSearch() {
   const fixture = createFixture();
+  const productListQueriesBeforeShortNumber = fixture.queryCalls.filter((item) => {
+    return item.collection === 'warehouse_products';
+  }).length;
+  const shortNumber = await listProducts(fixture.db, fixture.user, {
+    keyword: '12',
+    pageSize: 20
+  }, {});
+  assert.strictEqual(shortNumber.items.length, 0);
+  assert.strictEqual(fixture.queryCalls.filter((item) => {
+    return item.collection === 'warehouse_products';
+  }).length, productListQueriesBeforeShortNumber);
+
   const before = await listProducts(fixture.db, fixture.user, { keyword: '180', pageSize: 20 }, {});
   assert.strictEqual(before.items.length, 0);
+  const chineseBefore = await listProducts(fixture.db, fixture.user, { keyword: '群' }, {});
+  const mixedBefore = await listProducts(fixture.db, fixture.user, { keyword: '1612' }, {});
+  const njz120Before = await listProducts(fixture.db, fixture.user, { keyword: '120' }, {});
+  const njz010Before = await listProducts(fixture.db, fixture.user, { keyword: '010' }, {});
+  const customBefore = await listProducts(fixture.db, fixture.user, { keyword: '纯白' }, {});
+  assert.strictEqual(chineseBefore.items.length, 0);
+  assert.strictEqual(mixedBefore.items.length, 0);
+  assert.strictEqual(njz120Before.items.length, 0);
+  assert.strictEqual(njz010Before.items.length, 0);
+  assert.strictEqual(customBefore.items.length, 0);
+  for (const keyword of ['巾', '盒', '牛', '肉', '一']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.strictEqual(result.items.length, 0, keyword);
+  }
 
   await rebuildAll(fixture);
   const firstProduct = fixture.documents.products.get('product_search_ra_001');
@@ -398,6 +541,56 @@ async function testHistoricalRebuildAndSearch() {
   assert.strictEqual(chinese.items.length, 1);
   assert.strictEqual(chinese.items[0].name, '工业扳手');
 
+  const chineseSingle = await listProducts(fixture.db, fixture.user, {
+    keyword: '群',
+    pageSize: 20
+  }, {});
+  assert.strictEqual(chineseSingle.items.length, 1);
+  assert.strictEqual(chineseSingle.items[0].name, '清风利群香烟');
+
+  const mixedModel = await listProducts(fixture.db, fixture.user, {
+    keyword: '1612',
+    pageSize: 20
+  }, {});
+  assert.strictEqual(mixedModel.items.length, 1);
+  assert.strictEqual(mixedModel.items[0].name, 'HA16121050');
+
+  for (const keyword of ['N', 'NJ', 'NJZ', 'NJZ1', '120', '206', '010', '1206']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.ok(result.items.some((item) => item.name === 'NJZ1206010Y'), keyword);
+  }
+  for (const keyword of ['J', 'JZ', '1', '12']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.strictEqual(result.items.some((item) => item.name === 'NJZ1206010Y'), false, keyword);
+  }
+
+  for (const keyword of ['R', 'RA', 'RA1', 'RA18', '180', '809', '091', '9100']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.ok(result.items.some((item) => item.name === 'RA1809100'), keyword);
+  }
+  for (const keyword of ['A', 'A1', '18']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.strictEqual(result.items.some((item) => item.name === 'RA1809100'), false, keyword);
+  }
+
+  const customKeyword = await listProducts(fixture.db, fixture.user, {
+    keyword: '纯白',
+    pageSize: 20
+  }, {});
+  assert.strictEqual(customKeyword.items.length, 1);
+  assert.strictEqual(customKeyword.items[0].name, 'HA16121050');
+
+  for (const keyword of ['巾', '盒']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.strictEqual(result.items.length, 1, keyword);
+    assert.strictEqual(result.items[0].name, '纸巾纸盒');
+  }
+  for (const keyword of ['牛', '肉', '一']) {
+    const result = await listProducts(fixture.db, fixture.user, { keyword, pageSize: 20 }, {});
+    assert.strictEqual(result.items.length, 1, keyword);
+    assert.strictEqual(result.items[0].name, '康师傅红烧牛肉面一箱');
+  }
+
   const category = await listProducts(fixture.db, fixture.user, {
     keyword: '180',
     category: '工具',
@@ -444,7 +637,7 @@ async function testHistoricalRebuildAndSearch() {
     keyword: '   ',
     pageSize: 20
   }, {});
-  assert.strictEqual(emptySearch.items.length, 5);
+  assert.strictEqual(emptySearch.items.length, 10);
 
   const productQueries = fixture.queryCalls.filter((item) => item.collection === 'products');
   assert.ok(productQueries.length > 0);
@@ -502,6 +695,8 @@ function testEditAndStaticBoundaries() {
   assert.ok(inventory.includes('productService.listProducts'));
   assert.strictEqual(inventory.includes('.filter('), false);
   assert.ok(service.includes('searchKeywordsSnapshot: input.searchToken'));
+  assert.ok(service.includes('isShortNumericSearch'));
+  assert.strictEqual(service.includes('db.RegExp(options)'), false);
   assert.ok(service.includes('db.command.in(productIds)'));
   assert.strictEqual(service.includes('new RegExp'), false);
   assert.ok(router.includes("'product.search.rebuild': productSearchRebuild"));

@@ -17,7 +17,7 @@ var COVER_COLORS = [
   { name: '奶油', value: '#F3EFE6' }
 ];
 
-var CATEGORIES = ['瓷砖', '工具', '五金', '耗材', '办公用品', '其他'];
+var CATEGORIES = productView.PRODUCT_CATEGORIES.slice(1);
 
 var UNITS = ['个', '件', '台', '套', '箱', '盒', '包', '卷', '片', '米', '平方米', '其他'];
 
@@ -258,6 +258,7 @@ Page({
             specification: detail.product.specification,
             brand: detail.product.brand,
             description: detail.product.description,
+            keywords: detail.product.keywords || '',
             stock: detail.warehouseProduct.stock === null ? 0 : detail.warehouseProduct.stock,
             minStock: detail.warehouseProduct.minStock === null ? 0 : detail.warehouseProduct.minStock,
             lowStockEnabled: true
@@ -492,7 +493,7 @@ Page({
     this.setData(updates);
   },
 
-  /* ====== 产品编号 ====== */
+  /* ====== 产品编号/色号 ====== */
 
   onCodeInput: function (e) {
     this.setData({ 'form.code': e.detail.value });

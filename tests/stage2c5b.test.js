@@ -51,6 +51,9 @@ function matchesValue(actual, expected) {
   if (expected && expected.__operation === 'eq') {
     return comparable(actual) === comparable(expected.value);
   }
+  if (expected && expected.__operation === 'regexp') {
+    return typeof actual === 'string' && actual.includes(expected.value.regexp);
+  }
   if (Array.isArray(actual)) return actual.includes(expected);
   return comparable(actual) === comparable(expected);
 }
@@ -271,6 +274,7 @@ function createFixture(role = 'owner', membershipStatus = 'active') {
 
   const db = source();
   db.command = command;
+  db.RegExp = (options) => operation('regexp', options);
   db.serverDate = () => new Date(Date.UTC(2026, 6, 18, 13, 0, 0));
   db.runTransaction = async (callback) => callback(source());
   return {

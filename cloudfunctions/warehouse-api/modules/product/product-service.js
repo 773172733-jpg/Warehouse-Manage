@@ -116,6 +116,7 @@ async function loadProductSearchSources(db, teamId, warehouseProducts) {
       unit: true,
       brand: true,
       specification: true,
+      keywords: true,
       searchKeywords: true,
       version: true
     })
@@ -235,6 +236,7 @@ function buildProductDocument(input, context) {
     brand: input.brand,
     specification: input.specification,
     description: input.description,
+    keywords: input.keywords,
     searchKeywords: input.searchKeywords,
     coverType: input.coverType,
     coverText: input.coverText,
@@ -534,6 +536,10 @@ function createNamePrefixCommand(command, keyword) {
   return command.gte(keyword).and(command.lt(`${keyword}\uffff`));
 }
 
+function isShortNumericSearch(searchToken) {
+  return /^\d{1,2}$/.test(String(searchToken || ''));
+}
+
 function buildProductListWhere(command, input, access, status) {
   const base = {
     teamId: access.team._id,
@@ -549,12 +555,18 @@ function buildProductListWhere(command, input, access, status) {
 
   let branches = [base];
   if (input.keyword) {
-    branches = [
-      Object.assign({}, base, { normalizedCodeSnapshot: input.keyword }),
-      Object.assign({}, base, {
+    if (isShortNumericSearch(input.searchToken)) {
+      return Object.assign({}, base, { _id: '' });
+    }
+    branches = [];
+    if (!/^\d+$/.test(input.searchToken)) {
+      branches.push(Object.assign({}, base, {
+        normalizedCodeSnapshot: createNamePrefixCommand(command, input.keyword)
+      }));
+      branches.push(Object.assign({}, base, {
         normalizedNameSnapshot: createNamePrefixCommand(command, input.keyword)
-      })
-    ];
+      }));
+    }
     if (input.searchToken) {
       branches.push(Object.assign({}, base, { searchKeywordsSnapshot: input.searchToken }));
     }
@@ -632,6 +644,7 @@ function buildProductMainUpdate(input, currentProduct) {
     brand: input.brand,
     specification: input.specification,
     description: input.description,
+    keywords: input.keywords,
     searchKeywords: input.searchKeywords
   };
   if (!input.preserveCover) {
@@ -911,7 +924,15 @@ async function listRemovedProducts(db, user, rawInput, options) {
   const input = validateRemovedProductListInput(rawInput);
   try {
     const access = await requireProductAccess(db, user, 'admin');
-    const where = buildProductListWhere(db.command, input, access, 'removed');
+    if (isShortNumericSearch(input.searchToken)) {
+      return { items: [], nextCursor: null, hasMore: false, pageSize: input.pageSize };
+    }
+    const where = buildProductListWhere(
+      db.command,
+      input,
+      access,
+      'removed'
+    );
     const result = await db.collection(COLLECTIONS.WAREHOUSE_PRODUCTS)
       .where(where)
       .orderBy('updatedAt', 'desc')
@@ -1367,7 +1388,15 @@ async function listProducts(db, user, rawInput, options) {
   try {
     await assertProductListMembershipState(db, user);
     const access = await requireProductAccess(db, user);
-    const where = buildProductListWhere(db.command, input, access);
+    if (isShortNumericSearch(input.searchToken)) {
+      return { items: [], nextCursor: null, hasMore: false, pageSize: input.pageSize };
+    }
+    const where = buildProductListWhere(
+      db.command,
+      input,
+      access,
+      undefined
+    );
     const listQuery = db.collection(COLLECTIONS.WAREHOUSE_PRODUCTS)
       .where(where)
       .orderBy('updatedAt', 'desc')

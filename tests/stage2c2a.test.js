@@ -52,6 +52,7 @@ function createInput(overrides = {}) {
     brand: '轻仓',
     specification: '12 mm',
     description: '常用工具',
+    keywords: '纯白,哑光',
     coverType: 'text',
     coverText: '扳手',
     coverBackground: '#EAF6EF',
@@ -85,7 +86,9 @@ function testNormalizationAndValidation() {
   assert.strictEqual(input.name, '工业 扳手');
   assert.strictEqual(input.normalizedName, '工业 扳手');
   assert.strictEqual(input.normalizedCode, 'tool 001');
+  assert.strictEqual(input.keywords, '纯白,哑光');
   assert.strictEqual(input.searchKeywords.includes('forged'), false);
+  assert.ok(input.searchKeywords.includes('纯白'));
   assert.ok(input.searchKeywords.includes('工具'));
   assert.ok(input.searchKeywords.length <= 136);
   assert.ok(input.searchKeywords.every((keyword) => Array.from(keyword).length <= 40));
@@ -97,6 +100,7 @@ function testNormalizationAndValidation() {
   expectCode(() => sanitizeProductInput(createInput({ brand: 'x'.repeat(41) })), ERROR_CODES.INVALID_BRAND);
   expectCode(() => sanitizeProductInput(createInput({ specification: 'x'.repeat(81) })), ERROR_CODES.INVALID_SPECIFICATION);
   expectCode(() => sanitizeProductInput(createInput({ description: 'x'.repeat(201) })), ERROR_CODES.INVALID_DESCRIPTION);
+  expectCode(() => sanitizeProductInput(createInput({ keywords: 'x'.repeat(101) })), ERROR_CODES.INVALID_INPUT);
   expectCode(() => sanitizeProductInput(createInput({ initialStock: -1 })), ERROR_CODES.INVALID_STOCK_QUANTITY);
   expectCode(() => sanitizeProductInput(createInput({ minStock: 1.5 })), ERROR_CODES.INVALID_MIN_STOCK);
   expectCode(() => sanitizeProductInput(createInput({ teamId: 'forged' })), ERROR_CODES.FORBIDDEN);
@@ -139,6 +143,7 @@ function testDocumentsAndIdempotency() {
     buildInitialRecordDocument(input, product._id, warehouseProduct._id, context));
   assert.strictEqual(product.warehouseId, undefined);
   assert.strictEqual(product.stock, undefined);
+  assert.strictEqual(product.keywords, '纯白,哑光');
   assert.strictEqual(warehouseProduct.stock, 8);
   assert.strictEqual(warehouseProduct.stockStatus, 'normal');
   assert.strictEqual(initialRecord.beforeStock, 0);
@@ -247,6 +252,7 @@ function testPaginationAndResponseWhitelists() {
     product: presentProduct(product),
     warehouseProduct: presentWarehouseProduct(warehouseProduct)
   };
+  assert.strictEqual(presented.product.keywords, '纯白,哑光');
   const serialized = JSON.stringify(presented);
   ['openId', 'teamId', 'warehouseId', 'requestKey', 'requestHash', 'createdBy'].forEach((field) => {
     assert.strictEqual(serialized.includes(field), false);
@@ -299,7 +305,12 @@ function testListQueryShape() {
       branch.categorySnapshot === '工具' &&
       branch.stockStatus === 'low';
   }));
-  assert.ok(where.branches.some((branch) => branch.normalizedCodeSnapshot === 'tool'));
+  assert.ok(where.branches.some((branch) => {
+    const condition = branch.normalizedCodeSnapshot;
+    return condition && condition.type === 'field-and' &&
+      condition.operations[0].type === 'gte' && condition.operations[0].value === 'tool' &&
+      condition.operations[1].type === 'lt' && condition.operations[1].value === 'tool\uffff';
+  }));
   assert.ok(where.branches.some((branch) => branch.normalizedNameSnapshot));
   assert.ok(where.branches.some((branch) => branch.searchKeywordsSnapshot === 'tool'));
 }

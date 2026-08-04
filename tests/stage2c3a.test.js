@@ -35,6 +35,7 @@ function createInput(overrides = {}) {
     brand: '轻仓',
     specification: '12 mm',
     description: '常用工具',
+    keywords: '工业,金属',
     coverType: 'text',
     coverText: '扳手',
     coverBackground: '#EAF6EF',
@@ -55,6 +56,7 @@ function updateInput(productId, overrides = {}) {
     brand: '轻仓',
     specification: '14 mm',
     description: '更新后的产品资料',
+    keywords: '纯白,耐磨',
     coverType: 'emoji',
     coverText: '',
     coverEmoji: '🔧',
@@ -247,6 +249,7 @@ function testClientWhitelistsAndEditHelpers() {
     assert.strictEqual(Object.prototype.hasOwnProperty.call(payload, field), false);
   });
   assert.strictEqual(payload.minStock, 3);
+  assert.strictEqual(payload.keywords, '纯白,耐磨');
   assert.deepStrictEqual(clientService.buildRemoveProductPayload(Object.assign({}, forged, {
     warehouseProductId: 'warehouse_product_12345678', reason: '停用'
   })), {
@@ -263,13 +266,14 @@ function testClientWhitelistsAndEditHelpers() {
   const form = {
     coverMode: 'text', displayText: '扳手', coverColor: '#EAF6EF',
     name: '扳手', code: 'A-1', category: '工具', unit: '把', customUnit: '',
-    brand: '', specification: '', description: '', stock: 88, minStock: 66
+    brand: '', specification: '', description: '', keywords: '纯白', stock: 88, minStock: 66
   };
   const update = editUtils.buildUpdateProductPayload(form, {
     productId: 'product_12345678', expectedVersion: 2
   });
   assert.strictEqual(update.initialStock, undefined);
   assert.strictEqual(update.minStock, 66);
+  assert.strictEqual(update.keywords, '纯白');
   const image = editUtils.buildUpdateProductPayload(Object.assign({}, form, {
     coverMode: 'existing-image', localImagePath: 'cloud://existing'
   }), { productId: 'product_12345678', expectedVersion: 2 });
@@ -317,10 +321,12 @@ async function testCloudTransactionsAndPermissions() {
   assert.strictEqual(updated.idempotent, false);
   assert.strictEqual(updated.product.version, 2);
   assert.strictEqual(updated.product.name, '工业活动扳手');
+  assert.strictEqual(updated.product.keywords, '纯白,耐磨');
   const updatedWarehouse = fixture.documents.warehouse_products.get(warehouseProductId);
   assert.strictEqual(updatedWarehouse.productNameSnapshot, '工业活动扳手');
   assert.strictEqual(updatedWarehouse.normalizedCodeSnapshot, 'tool-002');
   assert.ok(updatedWarehouse.searchKeywordsSnapshot.includes('工业活动扳手'));
+  assert.ok(updatedWarehouse.searchKeywordsSnapshot.includes('纯白'));
   assert.strictEqual(updatedWarehouse.productVersion, 2);
   assert.strictEqual(updatedWarehouse.stock, 2);
   assert.strictEqual(updatedWarehouse.minStock, 2);

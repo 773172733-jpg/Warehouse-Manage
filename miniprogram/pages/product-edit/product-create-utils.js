@@ -218,6 +218,7 @@ function buildCreateProductPayload(form) {
     brand: normalizeText(source.brand),
     specification: normalizeText(source.specification),
     description: normalizeText(source.description),
+    keywords: normalizeText(source.keywords),
     minStock,
     initialStock
   }, buildCoverPayload(source));
@@ -239,7 +240,8 @@ function buildProductMainPayload(form, options) {
     unit,
     brand: normalizeText(source.brand),
     specification: normalizeText(source.specification),
-    description: normalizeText(source.description)
+    description: normalizeText(source.description),
+    keywords: normalizeText(source.keywords)
   };
   if (source.coverMode !== 'existing-image' && !isCoverUnchanged(source, settings.originalCover)) {
     Object.assign(payload, buildCoverPayload(source));

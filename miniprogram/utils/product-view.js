@@ -5,7 +5,25 @@ const SEARCH_DEBOUNCE_MS = 400;
 const STOCK_MAX = 999999999;
 const PRODUCT_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
 const STOCK_STATUSES = ['normal', 'low', 'out'];
-const PRODUCT_CATEGORIES = ['全部', '瓷砖', '工具', '五金', '耗材', '办公用品', '其他'];
+const PRODUCT_CATEGORIES = [
+  '全部',
+  '瓷砖',
+  '岩板',
+  '工具',
+  '辅材',
+  '五金',
+  '耗材',
+  '办公用品',
+  '家具',
+  '食品',
+  '数码',
+  '洁具',
+  '灯具',
+  '木材',
+  '石材',
+  '玩具',
+  '其他'
+];
 
 const LOAD_ERROR_MESSAGES = {
   [ERROR_CODES.PRODUCT_NOT_FOUND]: '产品不存在或已被移除',

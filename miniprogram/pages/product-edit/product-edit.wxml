@@ -124,9 +124,9 @@
   <text wx:if="{{fieldErrors.name}}" class="pe-field-error">{{fieldErrors.name}}</text>
 </view>
 
-<!-- 产品编号 --><view class="pe-field">
-  <text class="pe-field-label">产品编号</text>
-  <input class="pe-input" placeholder="选填，例如 GZ-800-H" value="{{form.code}}" maxlength="40" bindinput="onCodeInput"/>
+<!-- 产品编号/色号 --><view class="pe-field">
+  <text class="pe-field-label">产品编号/色号</text>
+  <input class="pe-input" placeholder="选填,例如色号GZ-800-H" value="{{form.code}}" maxlength="40" bindinput="onCodeInput"/>
 </view>
 
 <!-- 分类 --><view class="pe-field">
@@ -168,7 +168,7 @@
 
 <!-- 搜索关键词 --><view class="pe-field">
   <text class="pe-field-label">搜索关键词</text>
-  <input class="pe-input" placeholder="选填，多个关键词用逗号分隔" value="{{form.keywords}}" bindinput="onKeywordsInput"/>
+  <input class="pe-input" placeholder="选填，多个关键词用逗号分隔" value="{{form.keywords}}" maxlength="100" bindinput="onKeywordsInput"/>
 </view>
 
 </view><!-- /第一步 -->
@@ -286,7 +286,7 @@
       <text class="pe-cr-val">{{form.name||'—'}}</text>
     </view>
     <view wx:if="{{mode==='create'}}" class="pe-confirm-row">
-      <text class="pe-cr-key">产品编号</text>
+      <text class="pe-cr-key">产品编号/色号</text>
       <text class="pe-cr-val">{{form.code||'—'}}</text>
     </view>
     <view wx:if="{{mode==='create'}}" class="pe-confirm-row">
@@ -320,6 +320,10 @@
     <view wx:if="{{form.description}}" class="pe-confirm-row pe-confirm-row--desc">
       <text class="pe-cr-key">产品介绍</text>
       <text class="pe-cr-val pe-cr-val--desc">{{form.description}}</text>
+    </view>
+    <view wx:if="{{form.keywords}}" class="pe-confirm-row pe-confirm-row--desc">
+      <text class="pe-cr-key">搜索关键词</text>
+      <text class="pe-cr-val pe-cr-val--desc">{{form.keywords}}</text>
     </view>
   </view>
 </view>

@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const trackedFiles = childProcess.execFileSync('git', ['ls-files', '-z'], {
   cwd: root,
   encoding: 'utf8'
-}).split('\0').filter(Boolean);
+}).split('\0').filter(Boolean).filter((file) => fs.existsSync(path.resolve(root, file)));
 const errors = [];
 const dependencyGraph = new Map();
 

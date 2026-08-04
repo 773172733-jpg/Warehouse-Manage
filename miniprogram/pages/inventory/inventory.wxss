@@ -70,11 +70,9 @@ page {
   line-height: 1.2;
   white-space: nowrap;
 }
-.inv-brand-mark {
-  flex-shrink: 0;
-  width: 62rpx;
-  height: 54rpx;
-  margin-left: 13rpx;
+.inv-brand-go {
+  margin-left: 5rpx;
+  color: #D9272E;
 }
 .inv-brand-subtitle {
   max-width: 360rpx;
@@ -810,7 +808,6 @@ page {
 @media (max-width: 360px) {
   .inv-header { padding-left: 24rpx; padding-right: 24rpx; }
   .inv-brand-title { font-size: 32rpx; }
-  .inv-brand-mark { width: 54rpx; height: 48rpx; margin-left: 9rpx; }
   .inv-brand-subtitle { max-width: 280rpx; font-size: 19rpx; }
   .inv-team-count { display: none; }
   .inv-team-caption { margin-left: 2rpx; }

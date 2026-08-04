@@ -51,6 +51,7 @@ const CREATE_FIELDS = [
   'brand',
   'specification',
   'description',
+  'keywords',
   'coverType',
   'coverText',
   'coverEmoji',
@@ -68,6 +69,7 @@ const PRODUCT_MAIN_FIELDS = [
   'brand',
   'specification',
   'description',
+  'keywords',
   'coverType',
   'coverText',
   'coverEmoji',
@@ -134,7 +136,8 @@ function buildSearchKeywords(source) {
     source.productCode,
     source.category,
     source.brand,
-    source.specification
+    source.specification,
+    source.keywords
   ];
   const result = [];
   const seen = new Set();
@@ -148,6 +151,62 @@ function buildSearchKeywords(source) {
     result.push(keyword);
   }
 
+  function appendLeadingPrefixes(value) {
+    const characters = Array.from(normalizeSearchText(value))
+      .slice(0, SEARCH_SOURCE_MAX_LENGTH);
+    if (!characters.length || !/[a-z]/.test(characters[0])) return;
+    const maxLength = Math.min(SEARCH_FRAGMENT_MAX_LENGTH, characters.length);
+    for (let length = 1; length <= maxLength; length += 1) {
+      append(characters.slice(0, length).join(''), SEARCH_FRAGMENT_MAX_LENGTH);
+    }
+  }
+
+  function appendChineseFragments(value) {
+    const runs = normalizeSearchText(value).match(/[\u3400-\u9fff]+/g) || [];
+    let fragmentCount = 0;
+    for (const run of runs) {
+      const characters = Array.from(run).slice(0, SEARCH_SOURCE_MAX_LENGTH);
+      const maxLength = Math.min(SEARCH_FRAGMENT_MAX_LENGTH, characters.length);
+      for (let length = 2; length <= maxLength; length += 1) {
+        for (let start = 0; start + length <= characters.length; start += 1) {
+          if (fragmentCount >= SEARCH_FRAGMENT_LIMIT_PER_FIELD ||
+              result.length >= SEARCH_KEYWORD_LIMIT) {
+            return;
+          }
+          append(characters.slice(start, start + length).join(''), SEARCH_FRAGMENT_MAX_LENGTH);
+          fragmentCount += 1;
+        }
+      }
+    }
+  }
+
+  function appendNumericFragments(value) {
+    const runs = normalizeSearchText(value).match(/\d+/g) || [];
+    let fragmentCount = 0;
+    for (const run of runs) {
+      const characters = Array.from(run).slice(0, SEARCH_SOURCE_MAX_LENGTH);
+      const maxLength = Math.min(SEARCH_FRAGMENT_MAX_LENGTH, characters.length);
+      for (let length = 3; length <= maxLength; length += 1) {
+        for (let start = 0; start + length <= characters.length; start += 1) {
+          if (fragmentCount >= SEARCH_FRAGMENT_LIMIT_PER_FIELD ||
+              result.length >= SEARCH_KEYWORD_LIMIT) {
+            return;
+          }
+          append(characters.slice(start, start + length).join(''), SEARCH_FRAGMENT_MAX_LENGTH);
+          fragmentCount += 1;
+        }
+      }
+    }
+  }
+
+  // Reserve the limited keyword budget for every distinct Chinese character first.
+  candidates.forEach((value) => {
+    Array.from(normalizeSearchText(value))
+      .slice(0, SEARCH_SOURCE_MAX_LENGTH)
+      .filter((character) => /[\u3400-\u9fff]/.test(character))
+      .forEach((character) => append(character, 1));
+  });
+
   candidates.forEach((value) => {
     const normalized = normalizeProductName(value);
     append(normalized);
@@ -157,24 +216,9 @@ function buildSearchKeywords(source) {
     normalizeProductName(value).split(/[\s,，/|;；]+/).forEach((part) => append(part));
   });
 
-  [source.productCode, source.specification, source.name].forEach((value) => {
-    const characters = Array.from(normalizeSearchText(value))
-      .slice(0, SEARCH_SOURCE_MAX_LENGTH);
-    if (characters.length < 2) return;
-
-    let fragmentCount = 0;
-    const maxLength = Math.min(SEARCH_FRAGMENT_MAX_LENGTH, characters.length);
-    for (let length = 2; length <= maxLength; length += 1) {
-      for (let start = 0; start + length <= characters.length; start += 1) {
-        if (fragmentCount >= SEARCH_FRAGMENT_LIMIT_PER_FIELD ||
-            result.length >= SEARCH_KEYWORD_LIMIT) {
-          return;
-        }
-        append(characters.slice(start, start + length).join(''), SEARCH_FRAGMENT_MAX_LENGTH);
-        fragmentCount += 1;
-      }
-    }
-  });
+  [source.productCode, source.specification, source.name].forEach(appendLeadingPrefixes);
+  candidates.forEach(appendChineseFragments);
+  [source.productCode, source.specification, source.name].forEach(appendNumericFragments);
 
   return result;
 }
@@ -293,6 +337,12 @@ function sanitizeProductMainFields(source, options) {
     code: ERROR_CODES.INVALID_DESCRIPTION,
     message: '产品介绍不能超过200个字符。'
   });
+  const keywords = validateText(source.keywords, {
+    required: false,
+    maxLength: 100,
+    code: ERROR_CODES.INVALID_INPUT,
+    message: '搜索关键词不能超过100个字符。'
+  });
   const input = {
     name,
     normalizedName: normalizeProductName(name),
@@ -302,7 +352,8 @@ function sanitizeProductMainFields(source, options) {
     unit,
     brand,
     specification,
-    description
+    description,
+    keywords
   };
   input.searchKeywords = buildSearchKeywords(input);
 
@@ -718,6 +769,7 @@ function presentProduct(product, imageAccess) {
     brand: product.brand || '',
     specification: product.specification || '',
     description: product.description || '',
+    keywords: product.keywords || '',
     cover: buildPublicCover(product, imageAccess),
     version: product.version,
     status: product.status,
