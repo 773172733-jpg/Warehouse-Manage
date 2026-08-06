@@ -76,7 +76,10 @@ function normalizeProfile(profile, roleOverride) {
       appName: safeText(profile.appInfo && profile.appInfo.appName, appMeta.APP_NAME),
       version: safeText(profile.appInfo && profile.appInfo.version, appMeta.DISPLAY_VERSION),
       releaseChannel: safeText(profile.appInfo && profile.appInfo.releaseChannel, appMeta.RELEASE_CHANNEL),
-      releaseLabel: safeText(profile.appInfo && profile.appInfo.releaseLabel, '测试版本'),
+      releaseLabel: safeText(
+        profile.appInfo && profile.appInfo.releaseLabel,
+        appMeta.RELEASE_CHANNEL === 'stable' ? '正式版' : '测试版本'
+      ),
       buildLabel: safeText(profile.appInfo && profile.appInfo.buildLabel, '团队共享库存管理'),
       intro: safeText(
         profile.appInfo && profile.appInfo.intro,

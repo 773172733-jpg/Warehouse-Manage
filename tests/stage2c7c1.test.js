@@ -322,9 +322,9 @@ function testStaticBoundaries() {
   check(markup.includes('+{{memberOverflow}}') && markup.includes('mode="aspectFit"'), '头像组显示 +N 并保持像素头像比例');
   check(styles.includes('env(safe-area-inset-bottom)') && styles.includes('@media (max-width: 360px)'), '底部安全区和窄屏响应式已处理');
   check(!markup.includes('/assets/brand/warehouse-go-mark.png') && !styles.includes('.inv-brand-mark'), '品牌标题不再显示纸盒图标');
-  check(markup.includes('<text class="inv-brand-title">口袋仓库</text>') &&
-    markup.includes('<text class="inv-brand-title inv-brand-go">Go</text>') &&
-    styles.includes('.inv-brand-go') && styles.includes('margin-left: 5rpx') &&
+  check(markup.includes('<text class="inv-brand-title">口袋</text>') &&
+    markup.includes('<text class="inv-brand-title inv-brand-box">Box</text>') &&
+    styles.includes('.inv-brand-box') && styles.includes('margin-left: 5rpx') &&
     styles.includes('#D9272E'), '品牌标题Go使用带微小间距的独立深红色');
   check(markup.includes('/assets/icons/stat-all.png') && markup.includes('/assets/icons/stat-low.png') && markup.includes('/assets/icons/stat-out.png'), '统计卡使用明确的业务图标');
   check(markup.includes('inv-fab-core') && markup.includes('inv-fab-plus--spinning'), '悬浮按钮使用居中的红色核心和独立加号层');

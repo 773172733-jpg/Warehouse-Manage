@@ -59,18 +59,18 @@
     <view class="block-title">帮助与关于</view>
     <view class="entry-list">
       <view class="entry-row" catchtap="openHelp">
-        <view><text class="entry-title">使用帮助</text><text class="entry-desc">查看口袋仓库Go基础使用说明</text></view>
+        <view><text class="entry-title">使用帮助</text><text class="entry-desc">查看口袋Box基础使用说明</text></view>
         <text class="entry-arrow">›</text>
       </view>
       <view class="entry-row" data-modal="about" catchtap="openModalFromTap">
-        <view><text class="entry-title">关于口袋仓库Go</text><text class="entry-desc">{{appInfo.version}}</text></view>
+        <view><text class="entry-title">关于口袋Box</text><text class="entry-desc">{{appInfo.version}} {{appInfo.releaseLabel}}</text></view>
         <text class="entry-arrow">›</text>
       </view>
       <view class="entry-row" data-modal="privacy" catchtap="openModalFromTap">
         <view><text class="entry-title">隐私说明</text><text class="entry-desc">数据与头像使用说明</text></view>
         <text class="entry-arrow">›</text>
       </view>
-      <view class="version-row"><text>当前版本</text><text>{{appInfo.version}}</text></view>
+      <view class="version-row"><text>当前版本</text><text>{{appInfo.version}} {{appInfo.releaseLabel}}</text></view>
     </view>
   </view>
 </view>

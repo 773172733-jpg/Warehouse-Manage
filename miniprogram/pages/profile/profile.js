@@ -7,7 +7,7 @@ var teamContext = require('../../utils/team-context.js');
 
 var MODAL_CONTENT = {
   about: {
-    title: '关于口袋仓库Go',
+    title: '关于口袋Box',
     type: 'about'
   },
   privacy: {
@@ -44,7 +44,7 @@ function buildProfileSource(globalData) {
       appName: appMeta.APP_NAME,
       version: appMeta.DISPLAY_VERSION,
       releaseChannel: appMeta.RELEASE_CHANNEL,
-      releaseLabel: '测试版本',
+      releaseLabel: appMeta.RELEASE_CHANNEL === 'stable' ? '正式版' : '测试版本',
       buildLabel: '团队共享库存管理',
       intro: '轻量、清晰的多人仓库与库存管理工具。'
     }

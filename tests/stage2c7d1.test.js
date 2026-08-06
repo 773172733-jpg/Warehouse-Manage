@@ -38,12 +38,12 @@ function countOccurrences(source, text) {
 }
 
 function testUnifiedMetadata() {
-  equal(appMeta.APP_NAME, '口袋仓库Go', 'APP_NAME必须统一为口袋仓库Go');
-  equal(appMeta.DISPLAY_VERSION, 'V1.0.4', 'DISPLAY_VERSION必须统一为V1.0.4');
-  equal(appMeta.RELEASE_CHANNEL, 'beta', 'RELEASE_CHANNEL必须统一为beta');
+  equal(appMeta.APP_NAME, '口袋Box', 'APP_NAME必须统一为口袋Box');
+  equal(appMeta.DISPLAY_VERSION, 'V1.1', 'DISPLAY_VERSION必须统一为V1.1');
+  equal(appMeta.RELEASE_CHANNEL, 'stable', 'RELEASE_CHANNEL必须统一为stable');
 
   const frontendFiles = walk('miniprogram').filter((file) => /\.(js|json|wxml|wxss)$/.test(file));
-  const versionFiles = frontendFiles.filter((file) => read(file).includes('V1.0.4'));
+  const versionFiles = frontendFiles.filter((file) => read(file).includes('V1.1'));
   equal(versionFiles, ['miniprogram/config/app-meta.js'], '展示版本只能在统一模块中硬编码一次');
   const frontendSource = frontendFiles.map(read).join('\n');
   check(!/V1\.0\s+bate/i.test(frontendSource), '不得出现V1.0 bate错误拼写');
@@ -65,7 +65,7 @@ function testHelpPageAndRegistration() {
   const profileWxml = read('miniprogram/pages/profile/profile.wxml');
   check(profileJs.includes('openHelp') && profileJs.includes('ROUTES.HELP'), '我的页帮助入口必须跳转正式路由');
   equal(countOccurrences(profileWxml, '>使用帮助</text>'), 1, '使用帮助入口不得重复');
-  equal(countOccurrences(profileWxml, '>关于口袋仓库Go</text>'), 1, '关于入口不得重复');
+  equal(countOccurrences(profileWxml, '>关于口袋Box</text>'), 1, '关于入口不得重复');
   check(profileWxml.includes('catchtap="openHelp"'), '使用帮助入口必须有完整点击区域');
   check(profileWxml.includes('data-modal="about"'), '关于入口必须继续打开唯一关于弹层');
 }
@@ -89,7 +89,8 @@ function testVersionConsumers() {
   );
   check(helpJs.includes('displayVersion: appMeta.DISPLAY_VERSION'), '帮助页必须注入统一展示版本');
   check(helpWxml.includes('{{displayVersion}}'), '帮助页不得硬编码展示版本');
-  check(profileWxml.includes('{{appInfo.releaseLabel}}') && helpWxml.includes('{{releaseLabel}}'), '关于和帮助必须显示测试版本辅助文案');
+  check(profileWxml.includes('{{appInfo.releaseLabel}}') && helpWxml.includes('{{releaseLabel}}'), '关于和帮助必须显示正式版本辅助文案');
+  check(profileWxml.includes('{{appInfo.version}} {{appInfo.releaseLabel}}'), '我的页当前版本必须显示V1.1正式版');
 }
 
 function testHelpAccuracy() {

@@ -698,6 +698,9 @@ async function testStockOperationSetsRefreshMarker() {
     assert.deepStrictEqual(app.globalData.stockRecordsRefreshRequired, {
       warehouseProductId: WAREHOUSE_PRODUCT_ID
     });
+    assert.strictEqual(page.data.successVisible, true);
+    assert.strictEqual(page.data.successTitle, '库存操作成功');
+    assert.strictEqual(page.data.successLines[0].value, '+10件');
   } finally {
     productService.getProductDetail = originalDetail;
     stockService.inboundStock = originalInbound;
@@ -725,7 +728,40 @@ function testStaticBoundaries() {
     'utf8'
   );
   assert.ok(operationSource.includes('stockRecordsRefreshRequired'));
+  assert.ok(operationSource.includes("successTitle: result.idempotent ? '库存已同步' : '库存操作成功'"));
   assert.strictEqual(operationSource.includes('requestKey: result'), false);
+
+  const celebrationWxml = fs.readFileSync(
+    path.join(ROOT, 'miniprogram/components/success-celebration/success-celebration.wxml'),
+    'utf8'
+  );
+  const celebrationWxss = fs.readFileSync(
+    path.join(ROOT, 'miniprogram/components/success-celebration/success-celebration.wxss'),
+    'utf8'
+  );
+  assert.strictEqual((celebrationWxml.match(/sc-confetti sc-confetti--/g) || []).length, 12);
+  assert.strictEqual((celebrationWxml.match(/sc-cannon sc-cannon--/g) || []).length, 2);
+  assert.ok(celebrationWxml.includes('sc-box-scene'));
+  assert.ok(celebrationWxml.includes('sc-item'));
+  assert.ok(celebrationWxml.includes('sc-box-lid sc-box-lid--left'));
+  assert.ok(celebrationWxss.includes('@keyframes sc-item-drop'));
+  assert.ok(celebrationWxss.includes('@keyframes sc-lid-left-close'));
+  assert.ok(celebrationWxss.includes('@keyframes sc-confetti-twelve'));
+  assert.ok(celebrationWxss.includes('@keyframes sc-card-in'));
+  assert.strictEqual(
+    JSON.parse(fs.readFileSync(
+      path.join(ROOT, 'miniprogram/pages/product-edit/product-edit.json'),
+      'utf8'
+    )).usingComponents['success-celebration'],
+    '/components/success-celebration/success-celebration'
+  );
+  assert.strictEqual(
+    JSON.parse(fs.readFileSync(
+      path.join(ROOT, 'miniprogram/pages/stock-operation/stock-operation.json'),
+      'utf8'
+    )).usingComponents['success-celebration'],
+    '/components/success-celebration/success-celebration'
+  );
 
   const recordBackend = fs.readFileSync(
     path.join(ROOT, 'cloudfunctions/warehouse-api/modules/stock/record-service.js'),

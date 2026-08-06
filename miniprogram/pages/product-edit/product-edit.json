@@ -2,6 +2,7 @@
   "navigationStyle": "custom",
   "usingComponents": {
     "app-loading": "/components/app-loading/app-loading",
-    "error-state": "/components/error-state/error-state"
+    "error-state": "/components/error-state/error-state",
+    "success-celebration": "/components/success-celebration/success-celebration"
   }
 }

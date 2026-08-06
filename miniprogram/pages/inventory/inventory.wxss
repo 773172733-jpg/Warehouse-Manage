@@ -70,7 +70,7 @@ page {
   line-height: 1.2;
   white-space: nowrap;
 }
-.inv-brand-go {
+.inv-brand-box {
   margin-left: 5rpx;
   color: #D9272E;
 }

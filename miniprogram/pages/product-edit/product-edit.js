@@ -129,7 +129,11 @@ Page({
     warehouseProductId: '',
     productVersion: null,
     originalCover: null,
-    existingImageFailed: false
+    existingImageFailed: false,
+    successVisible: false,
+    successTitle: '',
+    successSummary: '',
+    successLines: []
   },
 
   onLoad: function (query) {
@@ -786,6 +790,7 @@ Page({
       .then(function (result) {
         createUtils.validateCreateResult(result, basePayload.initialStock);
         if (!self.pageActive) return;
+        var createdStockStatus = computeStockStatus(basePayload.initialStock, basePayload.minStock);
         self.createCompleted = true;
         if (app.globalData) {
           app.globalData.inventoryRefreshRequired = true;
@@ -800,10 +805,19 @@ Page({
           createRequestKey: '',
           submittedPayloadHash: '',
           imageFlowStage: 'complete',
-          createdProduct: result.product
+          createdProduct: result.product,
+          successVisible: true,
+          successTitle: result.initialRecord ? '新商品入库成功啦！' : '新商品创建成功啦！',
+          successSummary: self.data.form.name,
+          successLines: [
+            {
+              label: result.initialRecord ? '初始入库' : '初始库存',
+              value: String(basePayload.initialStock) + basePayload.unit,
+              emphasis: true
+            },
+            { label: '库存状态', value: createdStockStatus.label }
+          ]
         });
-        wx.showToast({ title: '产品创建成功', icon: 'success', duration: 1500 });
-        wx.switchTab({ url: ROUTES.INVENTORY });
       })
       .catch(function (error) {
         if (!self.pageActive) return;
@@ -935,6 +949,12 @@ Page({
         }
       }
     });
+  },
+
+  onCreateSuccessConfirm: function () {
+    if (!this.data.successVisible) return;
+    this.safeSetData({ successVisible: false });
+    wx.switchTab({ url: ROUTES.INVENTORY });
   },
 
   restartStartup: function () {

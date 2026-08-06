@@ -437,10 +437,11 @@ async function testStockOperationPage() {
     ownerPage.onConfirm();
     await flushPromises();
     assert.strictEqual(mutationCalls, 1);
-    assert.ok(successContent.includes('操作前：10件'));
-    assert.ok(successContent.includes('操作后：15件'));
-    assert.ok(successContent.includes('变化量：+5件'));
-    assert.ok(successContent.includes('库存版本：5'));
+    assert.strictEqual(ownerPage.data.successVisible, true);
+    assert.strictEqual(ownerPage.data.successTitle, '库存操作成功');
+    assert.deepStrictEqual(ownerPage.data.successLines.map((line) => line.value), [
+      '+5件', '10件', '15件', '正常', '5'
+    ]);
 
     ownerPage.setData({ stockBefore: 999999999, quantity: 1 });
     assert.strictEqual(ownerPage.validate(), false);

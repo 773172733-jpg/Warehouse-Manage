@@ -1,0 +1,62 @@
+<view
+  wx:if="{{visible}}"
+  class="sc-overlay"
+  catchtouchmove="noop"
+  aria-role="dialog"
+  aria-label="{{title}}"
+>
+  <view class="sc-backdrop"></view>
+  <view class="sc-fireworks" aria-hidden="true">
+    <view class="sc-cannon sc-cannon--left">
+      <view class="sc-cannon-mouth"></view>
+      <view class="sc-cannon-body"></view>
+      <view class="sc-cannon-band"></view>
+    </view>
+    <view class="sc-cannon sc-cannon--right">
+      <view class="sc-cannon-mouth"></view>
+      <view class="sc-cannon-body"></view>
+      <view class="sc-cannon-band"></view>
+    </view>
+    <view class="sc-flash sc-flash--left"></view>
+    <view class="sc-flash sc-flash--right"></view>
+    <view class="sc-confetti sc-confetti--one"></view>
+    <view class="sc-confetti sc-confetti--two"></view>
+    <view class="sc-confetti sc-confetti--three"></view>
+    <view class="sc-confetti sc-confetti--four"></view>
+    <view class="sc-confetti sc-confetti--five"></view>
+    <view class="sc-confetti sc-confetti--six"></view>
+    <view class="sc-confetti sc-confetti--seven"></view>
+    <view class="sc-confetti sc-confetti--eight"></view>
+    <view class="sc-confetti sc-confetti--nine"></view>
+    <view class="sc-confetti sc-confetti--ten"></view>
+    <view class="sc-confetti sc-confetti--eleven"></view>
+    <view class="sc-confetti sc-confetti--twelve"></view>
+  </view>
+
+  <view class="sc-card">
+    <view class="sc-box-scene" aria-hidden="true">
+      <view class="sc-item">
+        <view class="sc-item-label"></view>
+      </view>
+      <view class="sc-box-shadow"></view>
+      <view class="sc-box-opening"></view>
+      <view class="sc-box-body">
+        <view class="sc-box-seam"></view>
+      </view>
+      <view class="sc-box-lid sc-box-lid--left"></view>
+      <view class="sc-box-lid sc-box-lid--right"></view>
+      <view class="sc-box-check">✓</view>
+    </view>
+    <text class="sc-title">{{title}}</text>
+    <text wx:if="{{summary}}" class="sc-summary">{{summary}}</text>
+
+    <view wx:if="{{lines.length}}" class="sc-details">
+      <view wx:for="{{lines}}" wx:key="label" class="sc-detail-row">
+        <text class="sc-detail-label">{{item.label}}</text>
+        <text class="sc-detail-value {{item.emphasis?'sc-detail-value--emphasis':''}}">{{item.value}}</text>
+      </view>
+    </view>
+
+    <button class="sc-confirm" bindtap="handleConfirm">{{confirmText}}</button>
+  </view>
+</view>

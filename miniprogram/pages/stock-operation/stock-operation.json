@@ -1,6 +1,7 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "app-loading": "/components/app-loading/app-loading"
+    "app-loading": "/components/app-loading/app-loading",
+    "success-celebration": "/components/success-celebration/success-celebration"
   }
 }

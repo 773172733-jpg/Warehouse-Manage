@@ -209,7 +209,11 @@ async function testPageSaveFlow() {
     assert.strictEqual(page.data.createRequestKey, '');
     assert.strictEqual(page.data.submittedPayloadHash, '');
     assert.strictEqual(page.data.createdProduct.id, 'product_12345678');
-    assert.ok(toasts.includes('产品创建成功'));
+    assert.strictEqual(page.data.successVisible, true);
+    assert.strictEqual(page.data.successTitle, '新商品入库成功啦！');
+    assert.strictEqual(page.data.successLines[0].value, '8把');
+    assert.strictEqual(switched.length, 0);
+    page.onCreateSuccessConfirm();
     assert.ok(switched.includes('/pages/inventory/inventory'));
 
     calls = [];

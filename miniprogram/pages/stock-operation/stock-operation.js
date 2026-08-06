@@ -104,6 +104,11 @@ Page({
     confirmDisabled: false,
     validationErrors: {},
 
+    successVisible: false,
+    successTitle: '',
+    successSummary: '',
+    successLines: [],
+
     navStyle: '',
     navSideStyle: ''
   },
@@ -588,6 +593,21 @@ Page({
     const delta = Number(result.delta) || 0;
     const deltaText = delta > 0 ? '+' + delta : String(delta);
     const status = computeStockStatus(result.afterStock, this.data.product.minStock);
+    if (this.data.mode === 'inbound') {
+      this.safeSetData({
+        successVisible: true,
+        successTitle: result.idempotent ? '库存已同步' : '库存操作成功',
+        successSummary: this.data.product ? this.data.product.name : '',
+        successLines: [
+          { label: '本次入库', value: deltaText + unit, emphasis: true },
+          { label: '操作前库存', value: String(result.beforeStock) + unit },
+          { label: '当前库存', value: String(result.afterStock) + unit },
+          { label: '库存状态', value: status.label },
+          { label: '库存版本', value: String(result.stockVersion) }
+        ]
+      });
+      return;
+    }
     wx.showModal({
       title: result.idempotent ? '库存已同步' : '库存操作成功',
       content: '操作前：' + result.beforeStock + unit +
@@ -604,6 +624,12 @@ Page({
         if (this.pageActive) this.onBack();
       }
     });
+  },
+
+  onStockSuccessConfirm() {
+    if (!this.data.successVisible) return;
+    this.safeSetData({ successVisible: false });
+    if (this.pageActive) this.onBack();
   },
 
   onCoverImageError() {

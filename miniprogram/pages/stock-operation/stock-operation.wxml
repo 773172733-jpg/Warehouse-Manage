@@ -172,3 +172,12 @@
   </view>
 
 </view>
+
+<success-celebration
+  visible="{{successVisible}}"
+  title="{{successTitle}}"
+  summary="{{successSummary}}"
+  lines="{{successLines}}"
+  confirm-text="完成"
+  bind:confirm="onStockSuccessConfirm"
+></success-celebration>

@@ -84,7 +84,7 @@ Page({
   data: {
     appName: appMeta.APP_NAME,
     displayVersion: appMeta.DISPLAY_VERSION,
-    releaseLabel: appMeta.RELEASE_CHANNEL === 'beta' ? '测试版本' : '',
+    releaseLabel: appMeta.RELEASE_CHANNEL === 'stable' ? '正式版' : '测试版本',
     sections: HELP_SECTIONS,
     roles: ROLE_GUIDES,
     faqs: FAQS,

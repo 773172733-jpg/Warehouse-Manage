@@ -18,7 +18,7 @@
     "pages/help/help"
   ],
   "window": {
-    "navigationBarTitleText": "口袋仓库Go",
+    "navigationBarTitleText": "口袋Box",
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F7F7F7"

@@ -231,6 +231,7 @@
   <view class="pe-stock-preview-divider"></view>
   <text class="pe-toggle-text">修改最低库存不会产生库存流水，也不会改变当前库存。</text>
 </view>
+
 <view class="pe-field">
   <text class="pe-field-label">最低库存</text>
   <view class="pe-number-row">
@@ -239,6 +240,7 @@
     <view class="pe-number-btn {{form.minStock>=999999999?'pe-number-btn--disabled':''}}" catchtap="onMinStockIncrease">+</view>
   </view>
 </view>
+
 <view class="pe-stock-preview-card">
   <text class="pe-section-subtitle">更新后预警状态</text>
   <view class="pe-stock-preview-row"><text class="pe-sp-label">最低库存</text><text class="pe-sp-value">{{form.minStock}}</text></view>
@@ -363,3 +365,12 @@
     </scroll-view>
   </view>
 </view>
+
+<success-celebration
+  visible="{{successVisible}}"
+  title="{{successTitle}}"
+  summary="{{successSummary}}"
+  lines="{{successLines}}"
+  confirm-text="完成"
+  bind:confirm="onCreateSuccessConfirm"
+></success-celebration>
